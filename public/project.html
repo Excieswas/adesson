@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proje · ADES Medya</title>
+<meta name="theme-color" content="#060705">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="site.css">
+<script>try{if(sessionStorage.getItem('ades_tiles'))document.documentElement.classList.add('arriving')}catch(e){}</script>
+<style>
+.cover { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
+.cover .media { position: absolute; inset: 0; }
+.cover::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(6,7,5,.75) 60%, #060705); pointer-events: none; }
+.cover__text { position: absolute; z-index: 1; left: var(--gutter); right: var(--gutter); bottom: 40px; }
+.cover h1 { --len: 12; font-weight: 900; font-size: clamp(46px, calc(122vw / var(--len)), 24vh); line-height: .86; overflow-wrap: anywhere; animation: in 1.1s var(--ease) both; }
+@keyframes in { from { font-stretch: 50%; opacity: 0; transform: translateY(.2em); } to { font-stretch: 110%; opacity: 1; transform: none; } }
+.cover__meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 0; font-weight: 600; }
+.intro { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 48px; }
+.intro__text { font: 600 clamp(24px, 3vw, 44px)/1.25 var(--display); font-stretch: 92%; margin: 0; }
+.intro dt { font-size: 13px; color: var(--mute); }
+.intro dd { margin: 0 0 24px; font-weight: 600; }
+.subs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.subs .subs { margin-left: clamp(16px, 4vw, 56px); border: 0; }
+.subs li > a, .subs li > span { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line); text-decoration: none; font: 800 clamp(22px, 3vw, 44px) var(--display); }
+.subs .subs li > a, .subs .subs li > span { font-size: clamp(18px, 2vw, 26px); }
+.subs a:hover { color: var(--accent); }
+.subs small { font: 600 13px var(--sans); align-self: center; white-space: nowrap; }
+.shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 0 var(--gutter); }
+.shots .media { aspect-ratio: 4/3; border-radius: 12px; }
+.shots .media:nth-child(3n+1) { grid-column: 1 / -1; aspect-ratio: 16/8; }
+.related { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px,100%), 1fr)); gap: 16px; }
+.related a { text-decoration: none; }
+.related .media { aspect-ratio: 4/3; border-radius: 16px; }
+.related h3 { font-size: 30px; margin: 16px 0 4px; }
+.related p { margin: 0; color: var(--mute); }
+@media (max-width: 760px) { .intro, .shots { grid-template-columns: 1fr; } .shots .media:nth-child(n) { aspect-ratio: 4/3; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="nav__brand" href="index.html">ADES MEDYA</a>
+  <ul class="nav__links">
+    <li><a href="index.html#is">WORK</a></li>
+    <li><a href="index.html#hizmetler">SERVICES</a></li>
+    <li><a href="index.html#hakkimizda">ABOUT</a></li>
+    <li><a href="index.html#iletisim">CONTACT</a></li>
+  </ul>
+</header>
+<main id="main"></main>
+<footer class="footer">
+  <div class="footer__word" aria-hidden="true">ADES MEDYA</div>
+  <div class="footer__row"><span>&copy; <span id="year"></span> ADES Medya, Ankara</span><a href="index.html">Ana sayfa</a></div>
+</footer>
+<script src="js/common.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(function () {
+  var A = window.ADES, esc = A.esc, main = document.getElementById('main');
+  document.getElementById('year').textContent = new Date().getFullYear();
+  var id = parseInt(new URLSearchParams(location.search).get('i'), 10);
+
+  // Admin'deki alt başlıklar (Gün 1, Gün 2 ...), iç içe olabilir
+  function tree(subs) {
+    var items = (subs || []).filter(function (s) { return s.title || s.link; });
+    if (!items.length) return '';
+    return '<ul class="subs">' + items.map(function (s) {
+      var link = A.galleryLink(s.link);
+      var label = esc(s.title || 'Galeri');
+      return '<li>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + label + '<small>Galeriyi aç</small></a>' : '<span>' + label + '</span>') + tree(s.subs) + '</li>';
+    }).join('') + '</ul>';
+  }
+  function section(html) { main.insertAdjacentHTML('beforeend', '<section class="section" style="padding-bottom:0"><div class="wrap">' + html + '</div></section>'); }
+
+  A.load().then(function (data) {
+    var list = A.projects(data), p = list[id];
+    if (!p) {
+      main.innerHTML = '<section class="section"><div class="wrap"><h1 class="mid">Bu proje bulunamadı</h1><p><a href="index.html#is">Tüm işlere dön</a></p></div></section>';
+      return;
+    }
+    document.title = p.title + ' · ADES Medya';
+
+    var cover = document.createElement('section'); cover.className = 'cover';
+    var media = A.media(p); cover.appendChild(media);
+    var v = media.querySelector('video'); if (v) { v.autoplay = true; }
+    var img = media.querySelector('img'); if (img) img.loading = 'eager';
+    cover.insertAdjacentHTML('beforeend', '<div class="cover__text"><h1 style="--len:' + Math.max(7, Math.min(p.title.length, 22)) + '">' + esc(p.title) + '</h1>' +
+      '<p class="cover__meta"><span>' + esc(p.category) + '</span>' + (p.year ? '<span>' + esc(p.year) + '</span>' : '') + '</p></div>');
+    main.appendChild(cover);
+
+    section('<div class="intro"><div>' +
+      (p.description ? '<p class="intro__text">' + esc(p.description) + '</p>' : '') +
+      (p.link ? '<p style="margin-top:32px"><a class="btn" href="' + esc(p.link) + '" target="_blank" rel="noopener">Tüm karelere bak</a></p>' : '') +
+      '</div><dl><dt>Hizmet</dt><dd>' + esc(p.category) + '</dd>' + (p.year ? '<dt>Yıl</dt><dd>' + esc(p.year) + '</dd>' : '') + '</dl></div>');
+
+    var subs = tree(p.subs);
+    if (subs) section('<h2 class="mid" style="margin-bottom:32px">Galeriler</h2>' + subs);
+    if (p.process) section('<h2 class="mid" style="margin-bottom:24px">Süreç</h2><p class="intro__text" style="max-width:40ch">' + esc(p.process) + '</p>');
+
+    if (p.gallery.length) {
+      var shots = document.createElement('section'); shots.className = 'section shots'; shots.style.paddingBottom = '0';
+      p.gallery.forEach(function (g) { shots.appendChild(A.media(p, g)); });
+      main.appendChild(shots);
+    }
+
+    var others = list.slice(id + 1).concat(list.slice(0, id)).slice(0, 3);
+    if (others.length) {
+      section('<h2 class="big" style="margin-bottom:48px">Diğer işler</h2><div class="related"></div>');
+      var box = main.querySelector('.related');
+      others.forEach(function (o) {
+        var a = document.createElement('a'); a.href = 'project.html?i=' + o.i; a.appendChild(A.media(o));
+        a.insertAdjacentHTML('beforeend', '<h3>' + esc(o.title) + '</h3><p>' + esc(o.category) + (o.year ? ', ' + esc(o.year) : '') + '</p>');
+        box.appendChild(a);
+      });
+    }
+    main.insertAdjacentHTML('beforeend', '<div style="height:120px"></div>');
+  }).catch(function () {
+    main.innerHTML = '<section class="section"><div class="wrap"><h1 class="mid">Proje yüklenemedi</h1><p>Sayfayı bir sunucu üzerinden açtığından emin ol ve tekrar dene.</p></div></section>';
+  });
+})();
+</script>
+</body>
+</html>

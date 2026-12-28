@@ -1,0 +1,137 @@
+{
+  "config": {
+    "email": "iletisim.adesmedia@gmail.com",
+    "phone": "546 655 52 27",
+    "instagram": "ades.media",
+    "city": "Ankara",
+    "heroTag": "ANKARA MERKEZLİ",
+    "heroDesc": "Konserlerin, etkinliklerin, konferansların sonsuz olmasını sağlayan bir ekibiz. Herkese, herkes için.",
+    "aboutTitle": "Biz kimiz?",
+    "aboutText1": "ADES Medya, markalar, kurumlar ve organizasyonlar için yaratıcı medya ve dijital çözümler üreten bir ajanstır. Fotoğraf ve video prodüksiyonu, sosyal medya içerikleri, grafik tasarım, web tasarımı ve marka yönetimi gibi birçok alanda profesyonel hizmet sunuyor, her projeyi özgün bir bakış açısıyla hayata geçiriyoruz.",
+    "aboutText2": "Konferanslardan kurumsal etkinliklere, MUN organizasyonlarından bireysel projelere kadar farklı ölçekte çalışmalar gerçekleştiriyor; kaliteli içerik, yaratıcı fikirler ve güçlü görsel deneyimlerle markaların hikâyelerini etkili bir şekilde anlatmalarına yardımcı oluyoruz.",
+    "galleryTitle": "Alandan kareler",
+    "teamTitle": "Objektifin arkasındakiler",
+    "blogTitle": "Sahne notları",
+    "testiEyebrow": "Organizatörler Ne Diyor",
+    "testiTitle": "Sahne bizi tanıyor",
+    "covers": {
+      "hero": "https://i.imgur.com/DpyJB6C.png",
+      "about": "/about-cover.jpg"
+    },
+    "stats": [
+      {
+        "value": "ÇOK YAKINDA",
+        "label": "Etkinlik"
+      },
+      {
+        "value": "ÇOK YAKINDA",
+        "label": "Şehir"
+      },
+      {
+        "value": "ÇOK YAKINDA",
+        "label": "Festival Ortaklığı"
+      },
+      {
+        "value": "ÇOK YAKINDA",
+        "label": "Ekip Üyesi"
+      }
+    ]
+  },
+  "gallery": [],
+  "team": [
+    {
+      "image": "",
+      "name": "Ali Osman",
+      "rank": "Lider",
+      "group": "",
+      "role": "Kurucu & Yönetmen",
+      "instagram": "ades.media"
+    },
+    {
+      "image": "",
+      "name": "Utku",
+      "rank": "Lider",
+      "group": "",
+      "role": "Kurucu & Ajans Başkanı",
+      "instagram": "utku.bozdagg"
+    },
+    {
+      "image": "",
+      "name": "Design Head",
+      "rank": "Başkan",
+      "group": "Design&IT",
+      "role": "Design&IT Başkanı",
+      "instagram": ""
+    },
+    {
+      "image": "",
+      "name": "Press Head",
+      "rank": "Başkan",
+      "group": "Press",
+      "role": "Press Başkanı",
+      "instagram": ""
+    },
+    {
+      "image": "",
+      "name": "IT Head",
+      "rank": "Başkan",
+      "group": "IT",
+      "role": "IT Başkanı",
+      "instagram": ""
+    }
+  ],
+  "testimonials": [],
+  "partners": [],
+  "blog": [],
+  "islerimiz": [
+    {
+      "image": "https://photos.google.com/share/AF1QipOErsQ7vBHqQB-r6IV1S2kinRi9QRArXpwVZJ90KDYMTFM8yAU_MeslbG8Wv_v40w/photo/AF1QipNPosYqnviDz1MIXO01EEYRVpp5NPyDnbupz6LY?key=bHB4NkN0d0w2Unh2WHR5aGRQWVFtTUVWN1BFLVlR",
+      "title": "ADES x ANKAYAZ",
+      "link": "https://photos.app.goo.gl/zDjugJV9oYHEn2ZH8"
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=800&auto=format&fit=crop",
+      "title": "Nefes Festival",
+      "link": "https://drive.google.com/"
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=800&auto=format&fit=crop",
+      "title": "Gece Konseri",
+      "link": "https://photos.google.com/"
+    }
+  ],
+  "igfeed": [
+    {
+      "link": "https://www.instagram.com/p/DbifbB-IuCI/",
+      "image": "https://i.imgur.com/DpyJB6C.png",
+      "likes": "128",
+      "comments": "18"
+    },
+    {
+      "link": "https://www.instagram.com/ades.media/",
+      "image": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&auto=format&fit=crop",
+      "likes": "96",
+      "comments": "11"
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&auto=format&fit=crop",
+      "likes": "74",
+      "comments": "8"
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=600&auto=format&fit=crop",
+      "likes": "203",
+      "comments": "26"
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=600&auto=format&fit=crop",
+      "likes": "57",
+      "comments": "5"
+    },
+    {
+      "image": "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=600&auto=format&fit=crop",
+      "likes": "104",
+      "comments": "14"
+    }
+  ]
+}

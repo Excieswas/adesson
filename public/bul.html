@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotoğraflarını bul</title>
+<meta name="theme-color" content="#060705">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="site.css">
+<script>try{if(sessionStorage.getItem('ades_tiles'))document.documentElement.classList.add('arriving')}catch(e){}</script>
+<style>
+.find { padding-top: calc(var(--nav-h) + clamp(40px, 7vw, 100px)); min-height: 80vh; }
+.find__lead { font-size: clamp(17px, 1.8vw, 22px); color: var(--silver); margin: 20px 0 40px; }
+.find__search { width: 100%; max-width: 560px; font: inherit; font-size: 18px; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--line); padding: 14px 0; margin-bottom: 40px; }
+.find__search:focus { outline: none; border-color: var(--accent); }
+.events { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px,100%), 1fr)); gap: 16px; }
+.events button { display: block; text-align: left; border: 0; padding: 0; background: none; cursor: pointer; }
+.events .media { aspect-ratio: 4/3; border-radius: 16px; }
+.events h2 { font-size: 30px; margin: 14px 0 4px; }
+.events p { margin: 0; color: var(--mute); }
+.events button:hover h2 { color: var(--accent); }
+.find--one { padding-top: calc(var(--nav-h) + 40px); }
+.find--one > h1 { font-size: clamp(30px, 4vw, 56px); }
+.event { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: clamp(32px, 5vw, 80px); align-items: start; margin-top: 40px; }
+.event h2 { font-size: clamp(38px, 6vw, 96px); font-weight: 900; overflow-wrap: anywhere; margin-bottom: 32px; }
+.galleries { list-style: none; margin: 0; padding: 0; }
+.galleries ul { list-style: none; padding: 0; margin: 0; }
+.galleries ul ul { padding-left: 24px; }
+.galleries a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 76px; padding: 0 28px; margin-bottom: 10px; border-radius: 100px; background: var(--accent); color: #060705; text-decoration: none; font: 800 24px var(--display); }
+.galleries ul ul a { background: var(--panel); color: var(--ink); font-size: 19px; min-height: 60px; }
+.galleries a span { font: 600 13px var(--sans); white-space: nowrap; }
+.galleries b { display: block; font: 800 24px var(--display); margin: 8px 0 10px; }
+.qr { background: var(--panel); border-radius: 20px; padding: 28px; }
+.qr h3 { font-size: 26px; margin-bottom: 8px; }
+.qr p { color: var(--mute); margin: 0 0 20px; }
+.qr canvas { width: 100%; max-width: 300px; background: #fff; border-radius: 10px; margin-bottom: 20px; }
+.qr .btn { margin: 0 8px 8px 0; }
+@media (max-width: 820px) { .event { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="nav__brand" href="index.html">ADES MEDYA</a>
+  <ul class="nav__links">
+    <li><a href="index.html#is">WORK</a></li>
+    <li><a href="index.html#hizmetler">SERVICES</a></li>
+    <li><a href="index.html#hakkimizda">ABOUT</a></li>
+    <li><a href="index.html#iletisim">CONTACT</a></li>
+  </ul>
+</header>
+<main class="find wrap">
+  <h1 class="big">Fotoğraflarını bul</h1>
+  <div id="pick">
+    <p class="find__lead">Katıldığın etkinliği seç, galerine git.</p>
+    <input class="find__search" id="search" type="search" placeholder="Etkinlik ara" aria-label="Etkinlik ara">
+    <div class="events" id="events"></div>
+    <p id="none" hidden>Aradığın etkinlik listede yok.</p>
+  </div>
+  <div id="one" hidden></div>
+  <div style="height:100px"></div>
+</main>
+<footer class="footer">
+  <div class="footer__word" aria-hidden="true">ADES MEDYA</div>
+  <div class="footer__row"><span>&copy; <span id="year"></span> ADES Medya, Ankara</span><a href="index.html">Ana sayfa</a></div>
+</footer>
+<script src="js/common.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/qr.js"></script>
+<script>
+(function () {
+  var A = window.ADES, esc = A.esc;
+  var $ = function (id) { return document.getElementById(id); };
+  $('year').textContent = new Date().getFullYear();
+
+  // QR bağlantısı etkinlik adından üretilir; admin'de sıra değişse de bozulmaz
+  function slug(s) {
+    var map = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' };
+    return s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, function (c) { return map[c]; }).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  function tree(subs) {
+    var items = (subs || []).map(function (s) {
+      var link = A.galleryLink(s.link), kids = tree(s.subs);
+      if (!link && !kids) return '';
+      var label = esc(s.title || 'Galeri');
+      return '<li>' + (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + label + '<span>Galeriyi aç</span></a>' : '<b>' + label + '</b>') + kids + '</li>';
+    }).join('');
+    return items ? '<ul>' + items + '</ul>' : '';
+  }
+
+  function drawQr(cv, text) {
+    var qr = window.qrcode(0, 'M'); qr.addData(text); qr.make();
+    var n = qr.getModuleCount(), cell = Math.floor(900 / (n + 8)), size = cell * (n + 8);
+    cv.width = cv.height = size;
+    var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#060705';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + 4) * cell, (r + 4) * cell, cell, cell);
+  }
+
+  function open(p, key) {
+    var galleries = tree(p.subs);
+    if (!galleries && p.link) galleries = '<ul><li><a href="' + esc(p.link) + '" target="_blank" rel="noopener">Galeri<span>Galeriyi aç</span></a></li></ul>';
+    var local = /^(localhost|127\.|192\.168\.|$)/.test(location.hostname);
+    var url = (local ? 'https://adesmedia.com.tr/bul.html' : location.origin + location.pathname) + '?e=' + key;
+    $('pick').hidden = true; $('one').hidden = false; document.querySelector('.find').classList.add('find--one');
+    $('one').innerHTML = '<p style="margin-top:32px"><a class="btn" href="bul.html">Başka etkinlik</a></p><div class="event"><div><h2 data-no-i18n>' + esc(p.title) + '</h2>' +
+      (galleries ? '<div class="galleries">' + galleries + '</div>' : '<p>Bu etkinliğin galerisi henüz yüklenmedi.</p>') +
+      '</div><aside class="qr"><h3>QR kodu</h3><p>Etkinlik alanında göster ya da bastır, katılımcılar doğrudan bu galeriye gelsin.</p><canvas role="img" aria-label="QR kodu"></canvas><br>' +
+      '<button type="button" class="btn" id="dl">QR kodu indir</button><button type="button" class="btn" id="copy">Bağlantıyı kopyala</button></aside></div>';
+    var cv = $('one').querySelector('canvas'); drawQr(cv, url);
+    $('dl').addEventListener('click', function () {
+      var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'ades-qr-' + key + '.png'; a.click();
+    });
+    $('copy').addEventListener('click', function () {
+      var b = this;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Kopyalandı'; }, function () { b.textContent = url; });
+      else b.textContent = url;
+    });
+    document.title = p.title + ' · ADES Medya';
+  }
+
+  A.load().then(function (data) {
+    var list = A.projects(data), wanted = new URLSearchParams(location.search).get('e');
+    var found = list.filter(function (p) { return slug(p.title) === wanted; })[0];
+    if (found) return open(found, wanted);
+    list.forEach(function (p) {
+      var btn = document.createElement('button'); btn.type = 'button';
+      btn.appendChild(A.media(p));
+      var has = p.link || tree(p.subs);
+      btn.insertAdjacentHTML('beforeend', '<h2 data-no-i18n>' + esc(p.title) + '</h2><p>' + esc(p.year || p.category) + '</p>' + (has ? '' : '<p>Galeri yakında</p>'));
+      btn.dataset.name = p.title.toLocaleLowerCase('tr');
+      btn.addEventListener('click', function () {
+        var key = slug(p.title), u = new URL(location.href); u.searchParams.set('e', key);
+        history.pushState(null, '', u); open(p, key); scrollTo(0, 0);
+      });
+      $('events').appendChild(btn);
+    });
+    addEventListener('popstate', function () { location.reload(); });
+    $('search').addEventListener('input', function () {
+      var q = this.value.toLocaleLowerCase('tr').trim(), shown = 0;
+      Array.prototype.forEach.call($('events').children, function (el) { el.hidden = el.dataset.name.indexOf(q) < 0; if (!el.hidden) shown++; });
+      $('none').hidden = shown > 0;
+    });
+  }).catch(function () { $('events').textContent = 'Proje yüklenemedi'; });
+})();
+</script>
+</body>
+</html>

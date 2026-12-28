@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADES Medya · Ankara foto ve video prodüksiyonu</title>
+<meta name="description" content="ADES Medya: Ankara merkezli etkinlik, konser ve konferans fotoğraf ve video prodüksiyonu, sosyal medya ve tasarım.">
+<meta name="theme-color" content="#060705">
+<link rel="icon" href="favicon.png">
+<link rel="preload" href="fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="forms.css">
+<script>try{if(sessionStorage.getItem('ades_tiles'))document.documentElement.classList.add('arriving')}catch(e){}</script>
+<script>(function(){var r=document.documentElement,s;try{s=sessionStorage.getItem('ades_intro')||sessionStorage.getItem('ades_tiles')}catch(e){s=1}if(!s&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('intro');setTimeout(function(){r.classList.remove('intro')},4000)}})()</script>
+</head>
+<body>
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#top">ADES MEDYA</a>
+  <ul class="nav__links">
+    <li><a href="#is">WORK</a></li>
+    <li><a href="#hizmetler">SERVICES</a></li>
+    <li><a href="#hakkimizda">ABOUT</a></li>
+    <li><a href="#iletisim">CONTACT</a></li>
+  </ul>
+</header>
+<main>
+
+<section class="reel" id="top" aria-label="Öne çıkan işler">
+  <canvas id="reel" aria-hidden="true"></canvas>
+  <div class="reel__text">
+    <p class="reel__meta"><span id="reelCat"></span><a class="reel__open" id="reelLink" href="#is">Projeyi aç</a><span class="note" id="reelNote" hidden>Temsili görsel</span></p>
+    <h1 class="reel__title" id="reelTitle"></h1>
+  </div>
+  <div class="reel__bar">
+    <span class="reel__count" id="reelCount"></span>
+    <div class="strip" id="strip"></div>
+    <div class="reel__ctrl">
+      <button type="button" id="prevBtn" aria-label="Önceki proje">&larr;</button>
+      <button type="button" id="nextBtn" aria-label="Sonraki proje">&rarr;</button>
+      <button type="button" id="pauseBtn" aria-pressed="false">Durdur</button>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div data-speed="-.45"><span>Konser</span><span>Festival</span><span>Konferans</span><span>Kurumsal</span><span>Tanıtım filmi</span><span>Konser</span><span>Festival</span><span>Konferans</span><span>Kurumsal</span><span>Tanıtım filmi</span><span>Konser</span><span>Festival</span><span>Konferans</span><span>Kurumsal</span><span>Tanıtım filmi</span></div>
+  <div data-speed=".45"><span>Fotoğraf</span><span>Video</span><span>Sosyal medya</span><span>Tasarım</span><span>Marka</span><span>Fotoğraf</span><span>Video</span><span>Sosyal medya</span><span>Tasarım</span><span>Marka</span><span>Fotoğraf</span><span>Video</span><span>Sosyal medya</span><span>Tasarım</span><span>Marka</span></div>
+</div>
+
+<section class="section" id="is">
+  <div class="wrap">
+    <div class="section__head"><h2 class="big">Seçilmiş işler</h2></div>
+    <div class="tools">
+      <div class="chips-row" id="filters" role="group" aria-label="Kategori"></div>
+      <div class="chips-row" role="group" aria-label="Görünüm">
+        <button type="button" class="btn" data-view="stack" aria-pressed="true">Sahne</button>
+        <button type="button" class="btn" data-view="list" aria-pressed="false">Liste</button>
+      </div>
+    </div>
+    <div id="works"></div>
+  </div>
+  <div class="peek" id="peek" aria-hidden="true"></div>
+</section>
+
+<section class="section" id="hakkimizda">
+  <div class="wrap">
+    <div class="about">
+      <div>
+        <h2 class="mid" id="aboutTitle">Biz kimiz?</h2>
+        <p class="about__lead" id="about1"></p>
+        <p class="about__more" id="about2"></p>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="ball" id="ball"><canvas aria-label="Dönen ayna küre. Sürükleyerek çevirebilirsin." role="img"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="hizmetler" style="padding-top:0">
+  <div class="wrap section__head"><h2 class="big">Ne çekiyoruz</h2></div>
+  <div class="svc" id="svc">
+<button type="button" aria-expanded="false"><span class="row"><span class="name">Etkinlik ve konser</span></span><span class="desc"><span>Sahne, seyirci ve kulis. Etkinliğin tamamını kareye taşıyoruz.</span></span></button>
+<button type="button" aria-expanded="false"><span class="row"><span class="name">Konferans ve kurumsal</span></span><span class="desc"><span>Konuşmacılar, paneller ve salon. Kurumun sesini net bir kayda dönüştürüyoruz.</span></span></button>
+<button type="button" aria-expanded="false"><span class="row"><span class="name">Video prodüksiyon</span></span><span class="desc"><span>Tanıtım filmleri, etkinlik özetleri ve reklam çekimleri.</span></span></button>
+<button type="button" aria-expanded="false"><span class="row"><span class="name">Sosyal medya</span></span><span class="desc"><span>Kampanya planlaması, çekim ve kanala uygun kurgu.</span></span></button>
+<button type="button" aria-expanded="false"><span class="row"><span class="name">Grafik tasarım</span></span><span class="desc"><span>Afiş, baskı ve dijital görseller.</span></span></button>
+<button type="button" aria-expanded="false"><span class="row"><span class="name">Marka ve kimlik</span></span><span class="desc"><span>Logo, renk, tipografi ve marka kullanım sistemi.</span></span></button>
+<button type="button" aria-expanded="false"><span class="row"><span class="name">Web tasarım</span></span><span class="desc"><span>Etkinlik ve marka siteleri, sade ve hızlı yapılar.</span></span></button>
+  </div>
+</section>
+
+<section class="section" id="surec">
+  <div class="wrap">
+    <div class="section__head"><h2 class="mid">Çekim nasıl ilerliyor</h2></div>
+    <div class="flow" id="flow">
+      <span class="flow__line" id="flowLine"></span>
+      <div><b>1</b><h3>Planlama</h3><p>Etkinlik öncesi brifing, çekim planı ve ekip ataması.</p></div>
+      <div><b>2</b><h3>Etkinlik günü</h3><p>Sahne, kulis ve seyirci için eş zamanlı çekim.</p></div>
+      <div><b>3</b><h3>Seçki ve renk</h3><p>Güçlü kareleri seçiyor, renk ve kurguyu markaya göre düzenliyoruz.</p></div>
+      <div><b>4</b><h3>Teslim</h3><p>Standart teslim süresi 48 saat. Çok günlü festivallerde günlük hızlı seçki.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="galeri" hidden>
+  <div class="wrap"><div class="section__head"><h2 class="big" id="galleryTitle">Alandan kareler</h2></div><div class="masonry" id="gallery"></div></div>
+</section>
+
+<section class="section" id="instagram" hidden>
+  <div class="wrap">
+    <div class="section__head"><h2 class="big">Son karelerimiz</h2><a class="btn" id="igFollow" href="#" target="_blank" rel="noopener">Instagram'da takip et</a></div>
+    <div class="wall" id="wall"></div>
+  </div>
+</section>
+
+<section class="section" id="ekip" hidden>
+  <div class="wrap"><div class="section__head"><h2 class="mid" id="teamTitle">Objektifin arkasındakiler</h2></div><div class="leads" id="leads"></div><ul class="crew" id="crew"></ul></div>
+</section>
+
+<section class="section" id="referanslar" hidden><div class="wrap"><div class="section__head"><h2 class="mid">Birlikte çalıştıklarımız</h2></div><div class="partners" id="partners"></div></div></section>
+<section class="section" id="yorumlar" hidden><div class="wrap"><div class="section__head"><h2 class="mid" id="testiTitle">Yorumlar</h2></div><div class="quotes" id="quotes"></div></div></section>
+<section class="section" id="haberler" hidden><div class="wrap"><div class="section__head"><h2 class="mid" id="blogTitle">Sahne notları</h2></div><div class="posts" id="posts"></div></div></section>
+
+<section class="section" id="sss">
+  <div class="wrap">
+    <div class="section__head"><h2 class="mid">Merak edilenler</h2></div>
+    <div class="faq-list" id="faqList">
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false"><span>Ne kadar önceden rezervasyon yapmalıyız?</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>Yoğun sezonda (yaz ayları ve festival dönemi) en az 3-4 hafta önceden, diğer dönemlerde 1-2 hafta önceden rezervasyon önerilir.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false"><span>Fotoğrafları ne zaman teslim alıyoruz?</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>Standart teslim süremiz 48 saattir. Çok günlü festival etkinliklerinde gün sonu hızlı bir seçki, tam galeri ise 48 saat içinde gelir.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false"><span>Şehir dışı etkinliklere geliyor musunuz?</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>Evet, Ankara merkezli çalışıyoruz ama Türkiye genelinde etkinliklere gidiyoruz. Ulaşım ve konaklama teklife dahil edilir.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false"><span>Ekipmanınızı biz mi sağlıyoruz?</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>Hayır, tüm kamera, lens ve ışık ekipmanı bize ait. Mekana özel ekstra ihtiyaçlar varsa önceden konuşuruz.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false"><span>Ekibe fotoğrafçı olarak nasıl katılabilirim?</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="faq-a"><p>Aşağıdaki "Ekibe katıl" formunu doldurman yeterli. Portfolyonu inceleyip uygun bir etkinlikte seninle iletişime geçiyoruz.</p></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section" id="musaitlik"><div class="wrap">
+  <div class="section__head"><h2 class="mid">Müsait günler</h2></div>
+  <ul class="av__legend"><li class="free">Boş</li><li class="busy">Dolu</li><li class="sel">Seçtiğin</li></ul>
+  <div id="avail" data-no-i18n></div>
+  <p class="av__note">Boş bir güne dokun, rezervasyon formuna eklensin. Tarih ekibin onayıyla kesinleşir. Açık tonlu kareler hafta sonu.</p>
+  <a class="btn" href="#rezervasyon" id="avGo">Rezervasyon formuna git</a>
+</div></section>
+
+<section class="section" id="iletisim">
+  <div class="wrap">
+    <h2 class="contact__title">Sahneni <span>çekelim</span></h2>
+    <a class="contact__mail" id="mail" href="#"></a>
+    <div class="contact__links">
+      <a class="btn" id="tel" href="#"></a>
+      <a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp'tan yaz</a>
+      <a class="btn" id="ig" href="#" target="_blank" rel="noopener">Instagram</a>
+    </div>
+    <p id="cityLine" style="color:var(--mute);margin:24px 0 0"></p>
+
+    <div class="tabs" role="group" aria-label="Form seçimi">
+      <button type="button" class="btn" data-tab="rezervasyon" aria-pressed="true">Rezervasyon talebi</button>
+      <button type="button" class="btn" data-tab="basvur" aria-pressed="false">Ekibe katıl</button>
+    </div>
+
+    <div class="forms" id="rezervasyon">
+      <div>
+        <h3>Randevunu şimdi al</h3>
+        <p class="forms__lead">Etkinlik tarihini seç, talebini bırak. Ekibimiz e-posta ile dönüp tarihi ve detayları netleştirir.</p>
+        <ul class="forms__list"><li>Detaylı fiyat bilgisi e-posta ile paylaşılır</li><li>Randevu ve çekim planı birlikte netleştirilir</li><li>İş günü içinde dönüş yapılır</li></ul>
+      </div>
+      <div><form id="reserveForm" novalidate action="/api/submit" method="POST">
+        <input type="hidden" name="_type" value="rezervasyon">
+        <input type="hidden" name="_subject" value="Ades Medya - Rezervasyon Talebi">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <div class="form-row">
+          <div class="field" id="fgName">
+            <label for="rname">Ad Soyad</label>
+            <input id="rname" name="Ad Soyad" type="text" placeholder="Adın Soyadın" required>
+            <div class="field-error">Bu alanı doldurman gerekiyor.</div>
+          </div>
+          <div class="field" id="fgEmail">
+            <label for="remail">E-posta</label>
+            <input id="remail" name="E-posta" type="email" placeholder="ornek@eposta.com" required>
+            <div class="field-error">Geçerli bir e-posta adresi gir.</div>
+          </div>
+        </div>
+        <div class="field" id="fgDate">
+          <label for="rdate">Etkinlik tarihi <span class="hint">(birden fazla gün seçebilirsin)</span></label>
+          <input id="rdate" type="text" placeholder="Takvimden seç" readonly>
+          <input type="hidden" id="rdateISO" name="Etkinlik Tarihi">
+          <div class="cal" id="cal">
+            <div class="cal__head">
+              <button type="button" id="calPrev" aria-label="Önceki ay">&lsaquo;</button>
+              <span id="calTitle"></span>
+              <button type="button" id="calNext" aria-label="Sonraki ay">&rsaquo;</button>
+            </div>
+            <div class="cal__week"><span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pa</span></div>
+            <div class="cal__grid" id="calGrid"></div>
+            <p class="cal__legend">Üstü çizili günler dolu. Seçilen günlere tekrar tıklayarak kaldırabilirsin.</p>
+          </div>
+          <div class="field-error">En az bir tarih seçmelisin.</div>
+        </div>
+        <div class="field">
+          <label for="rphone">Telefon</label>
+          <input id="rphone" name="Telefon" type="tel" placeholder="05xx xxx xx xx">
+        </div>
+        <div class="field">
+          <label for="rtype">Etkinlik türü</label>
+          <select id="rtype" name="Etkinlik Türü">
+            <option>Konser / Kulüp</option>
+            <option>Festival</option>
+            <option>Düğün</option>
+            <option>Konferans</option>
+            <option>Kurumsal Etkinlik</option>
+            <option>Diğer</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rmsg">Notun</label>
+          <textarea id="rmsg" name="Mesaj" placeholder="Etkinliğin hakkında kısaca bilgi ver..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit" id="reserveBtn">Randevu talebi gönder</button>
+        <p class="form-status" id="reserveStatus"></p>
+      </form>
+      <div class="form-done" id="reserveDone">
+        <h4>Talebin alındı</h4>
+        <p>En kısa sürede e-posta ile sana dönüş yapacağız.</p>
+      </div>
+    </div>
+    </div>
+    <div class="forms" id="basvur" hidden>
+      <div>
+        <h3>Ekibe katılmak ister misin?</h3>
+        <p class="forms__lead">Objektifin arkasında durmayı seven fotoğrafçı ve videographer arıyoruz. Portfolyonu bırak, uygun bir etkinlikte seni deneyelim.</p>
+        <ul class="forms__list"><li>Konser ve festival deneyimi şart değil, öğrenmeye açık olman yeter</li><li>Kendi ekipmanın varsa belirt, yoksa da sorun değil</li><li>Hafta sonu ve akşam etkinliklerine uygunluk önemli</li></ul>
+      </div>
+      <div><div class="steps" id="steps"><span class="on"></span><span></span><span></span><span></span></div>
+      <p class="step-label" id="stepLabel">1 / 4 · Kişisel bilgiler</p>
+
+      <form id="applyForm" novalidate action="/api/submit" method="POST">
+        <input type="hidden" name="_type" value="basvuru">
+        <input type="hidden" name="_subject" value="Ades Medya - Yeni Ekip Başvurusu">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+
+        <div class="form-step active" data-step="1">
+          <div class="form-row">
+            <div class="field" id="fgFname">
+              <label for="fname">Ad Soyad</label>
+              <input id="fname" name="Ad Soyad" type="text" placeholder="Adın Soyadın" required>
+              <div class="field-error">Bu alanı doldurman gerekiyor.</div>
+            </div>
+            <div class="field" id="fgFemail">
+              <label for="femail">E-posta</label>
+              <input id="femail" name="E-posta" type="email" placeholder="ornek@eposta.com" required>
+              <div class="field-error">Geçerli bir e-posta adresi gir.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fphone">Telefon</label>
+            <input id="fphone" name="Telefon" type="tel" placeholder="05xx xxx xx xx">
+          </div>
+          <div class="step-nav"><span></span><button type="button" data-next="2">Devam et</button></div>
+        </div>
+
+        <div class="form-step" data-step="2">
+          <div class="form-row">
+            <div class="field">
+              <label for="frole">Alan</label>
+              <select id="frole" name="Alan">
+                <option>Fotoğrafçı</option>
+                <option>Videographer</option>
+                <option>Kurgu / Renk</option>
+                <option>Sosyal Medya</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fcity">Şehir</label>
+              <input id="fcity" name="Şehir" type="text" placeholder="Ankara">
+            </div>
+          </div>
+          <div class="field">
+            <label for="fport">Portfolyo / Instagram</label>
+            <input id="fport" name="Portfolyo" type="text" placeholder="instagram.com/kullaniciadi">
+          </div>
+          <div class="field">
+            <label for="fmsg">Kısaca kendinden bahset</label>
+            <textarea id="fmsg" name="Kendinden Bahset" placeholder="Deneyimin, ilgi alanların, kullandığın ekipman..."></textarea>
+          </div>
+          <div class="step-nav"><button type="button" data-prev="1">Geri</button><button type="button" data-next="3">Devam et</button></div>
+        </div>
+
+        <div class="form-step" data-step="3">
+          <div class="chips">
+            <button type="button" data-fill="Sahne fotoğrafçılığına ilgim ">Neden bu alan?</button>
+            <button type="button" data-fill="Daha önce çektiğim bir etkinlikte ">Bir deneyimin var mı?</button>
+            <button type="button" data-fill="Ades Medya'ya katılmak istememin sebebi ">Neden biz?</button>
+          </div>
+          <div class="field" id="fgLetter">
+            <label for="fletter">Motivasyon mektubu <span class="hint">(en az 80 karakter)</span></label>
+            <textarea id="fletter" name="Motivasyon Mektubu" placeholder="Kendini tanıt, motivasyonunu anlat..."></textarea>
+            <div class="letter-meter"><span id="letterBar"></span></div>
+            <div class="field-error">Mektubun en az 80 karakter olmalı.</div>
+          </div>
+          <p class="form-status" id="letterCount" style="margin-top:0">0 / 80 karakter</p>
+          <div class="step-nav"><button type="button" data-prev="2">Geri</button><button type="button" data-next="4">Devam et</button></div>
+        </div>
+
+        <div class="form-step" data-step="4">
+          <div class="review">
+            <div><span>Ad Soyad</span><span id="rvName">—</span></div>
+            <div><span>E-posta</span><span id="rvEmail">—</span></div>
+            <div><span>Telefon</span><span id="rvPhone">—</span></div>
+            <div><span>Alan / şehir</span><span id="rvRole">—</span></div>
+            <div><span>Portfolyo</span><span id="rvPort">—</span></div>
+            <div><span>Mektup</span><span class="letter" id="rvLetter">—</span></div>
+          </div>
+          <div class="step-nav"><button type="button" data-prev="3">Geri</button><button type="submit" class="btn-submit" id="applyBtn">Başvuruyu gönder</button></div>
+        </div>
+
+        <p class="form-status" id="applyStatus"></p>
+      </form>
+      <div class="form-done" id="applyDone">
+        <h4>Başvurun bize ulaştı</h4>
+        <p>Kısa süre içinde dönüş yapacağız.</p>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer__word" aria-hidden="true">ADES MEDYA</div>
+  <div class="footer__row"><span>&copy; <span id="year"></span> ADES Medya, Ankara</span><a href="#top">Başa dön</a></div>
+</footer>
+
+<script src="js/common.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/reel.js"></script>
+<script src="js/forms.js"></script>
+<script src="js/availability.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

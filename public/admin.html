@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADES Medya — Yönetim Paneli</title>
+<style>
+  :root{
+    --bg:#07100b; --panel:#0d1912; --panel2:#101f16; --line:#22382c; --line2:#33513f;
+    --fg:#eef7f0; --dim:#9db8a6; --gold:#2fe88a; --red:#ff5d5d;
+    --mono:'Consolas',monospace; --body:'Segoe UI',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--fg);font-family:var(--body);}
+  .hidden{display:none !important;}
+  input,select,textarea{
+    width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--fg);
+    padding:9px 11px;border-radius:6px;font-family:var(--mono);font-size:13px;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+  textarea{resize:vertical;min-height:64px;}
+  label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:5px;}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row.one{grid-template-columns:1fr;}
+  .col{display:flex;flex-direction:column;}
+  button{
+    font-family:var(--mono);font-size:12px;letter-spacing:.05em;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--fg);padding:8px 14px;border-radius:6px;cursor:pointer;transition:all .15s ease;
+  }
+  button:hover{border-color:var(--gold);color:var(--gold);}
+  button.primary{background:var(--gold);color:#061109;border-color:var(--gold);font-weight:700;}
+  button.primary:hover{filter:brightness(1.1);color:#061109;}
+  button.danger:hover{border-color:var(--red);color:var(--red);}
+  button.small{padding:4px 9px;font-size:11px;}
+  button.ghost{background:transparent;}
+
+  /* login */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .login-box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:36px;text-align:center;}
+  .login-box h1{font-size:22px;letter-spacing:.06em;margin-bottom:6px;}
+  .login-box p{color:var(--dim);font-size:12px;margin-bottom:22px;}
+  .login-box input{margin-bottom:14px;text-align:center;}
+
+  /* app layout */
+  header{position:sticky;top:0;z-index:50;background:rgba(7,16,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .topbar{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;}
+  .topbar h1{font-size:17px;letter-spacing:.08em;white-space:nowrap;}
+  .topbar h1 em{color:var(--gold);font-style:normal;}
+  .topbar .actions{display:flex;gap:8px;align-items:center;}
+  #statusText{font-size:11px;color:var(--dim);font-family:var(--mono);white-space:nowrap;}
+
+  nav{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);}
+  nav button{
+    border:none;background:none;border-radius:0;padding:12px 12px;font-size:12.5px;color:var(--dim);white-space:nowrap;
+    border-bottom:2px solid transparent;
+  }
+  nav button:hover{color:var(--fg);border-color:transparent;}
+  nav button.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+  main{max-width:1100px;margin:0 auto;padding:26px 20px 140px;}
+  section.pane{display:none;}
+  section.pane.active{display:block;}
+  .pane h2{font-size:20px;margin-bottom:4px;}
+  .pane .desc{color:var(--dim);font-size:12.5px;margin-bottom:22px;line-height:1.6;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px;}
+  .card h3{font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:16px;}
+  .card .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .formgrid .full{grid-column:1 / -1;}
+
+  .item{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px;background:var(--panel2);}
+  .item .item-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+  .item .item-title{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.06em;}
+  .item .item-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .item .formgrid{grid-template-columns:1fr 1fr;}
+  .add-bar{display:flex;justify-content:center;margin:6px 0 20px;}
+
+  /* işlerimiz — alt başlıklar (Gün 1, Gün 2 ...) */
+  .subs{margin-top:14px;padding:14px;border:1px dashed var(--line2);border-radius:8px;background:rgba(47,232,138,.035);}
+  .subs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .subs-head span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);}
+  .subs-hint{font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:8px;}
+  .subs-nested{margin:8px 0 0 14px;padding-left:12px;border-left:2px solid var(--line2);}
+  .subs-row{
+    display:grid;grid-template-columns:26px 1fr 1.6fr auto;gap:8px;align-items:end;
+    margin-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line);
+  }
+  .subs-row:last-of-type{border-bottom:none;padding-bottom:0;}
+  .subs-row label{margin-bottom:3px;}
+  .subs-num{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:center;padding-bottom:9px;}
+  .subs-acts{display:flex;gap:5px;padding-bottom:1px;}
+
+  .imgfield{display:flex;gap:10px;align-items:flex-start;}
+  .imgfield .main{flex:1;display:flex;flex-direction:column;gap:6px;}
+  .imgfield .main .url-row{display:flex;gap:6px;}
+  .imgfield .main .url-row input{flex:1;}
+  .imgfield img.prev{width:74px;height:74px;object-fit:cover;border-radius:6px;border:1px solid var(--line2);background:#000;}
+  .imgfield .uploadlab{
+    border:1px dashed var(--line2);border-radius:6px;padding:7px 10px;font-size:11px;color:var(--dim);
+    cursor:pointer;white-space:nowrap;transition:border-color .15s ease;
+  }
+  .imgfield .uploadlab:hover{border-color:var(--gold);color:var(--gold);}
+  .imgfield input[type=file]{display:none;}
+
+  .help-steps{list-style:none;counter-reset:s;}
+  .help-steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px;font-size:13.5px;line-height:1.7;color:var(--dim);}
+  .help-steps li::before{content:"Adım " counter(s);display:block;font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--gold);margin-bottom:4px;}
+  .help-steps code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:var(--mono);color:var(--fg);}
+  .help-steps b{color:var(--fg);}
+
+  #toast{
+    position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:var(--gold);color:#061109;
+    font-family:var(--mono);font-size:12px;padding:12px 22px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4);
+    opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:99;text-align:center;max-width:90vw;
+  }
+  #toast.show{opacity:1;}
+  #toast.err{background:var(--red);color:#fff;}
+  #toast.warn{background:#f5b942;color:#111;}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;
+    font-family:var(--mono);font-size:10.5px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap;
+  }
+  .pill.ok{border-color:rgba(47,232,138,.45);color:var(--gold);background:rgba(47,232,138,.08);}
+  .pill.warn{border-color:rgba(245,185,66,.5);color:#f5b942;background:rgba(245,185,66,.08);}
+  .pill.err{border-color:rgba(255,93,93,.5);color:var(--red);background:rgba(255,93,93,.08);}
+
+  .toggle{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-family:var(--mono);font-size:11.5px;
+    color:var(--fg);text-transform:none;letter-spacing:0;margin:0;user-select:none;
+  }
+  .toggle input[type=checkbox]{width:auto;accent-color:var(--gold);cursor:pointer;}
+
+  .banner{
+    max-width:1100px;margin:14px auto 0;padding:10px 16px;border-radius:8px;
+    border:1px solid rgba(245,185,66,.45);background:rgba(245,185,66,.08);color:#f5b942;
+    font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .gitbox{
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px;
+    font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--dim);white-space:pre-wrap;word-break:break-word;
+  }
+  .gitbox b{color:var(--fg);}
+  .card .card{margin:18px 0 0;padding:18px 0 0;border:none;border-top:1px solid var(--line);border-radius:0;background:transparent;}
+  .card .card h3{margin-bottom:14px;}
+  .bar-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .commit-input{width:230px;padding:6px 10px;font-size:11.5px;}
+
+  .savebar{position:fixed;bottom:0;left:0;right:0;background:rgba(7,16,11,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:60;}
+  .savebar .inner{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .savebar .hint{font-size:11.5px;color:var(--dim);line-height:1.5;}
+
+  @media(max-width:720px){
+    .formgrid,.row,.item .formgrid{grid-template-columns:1fr;}
+    .subs-row{grid-template-columns:1fr;}
+    .subs-num{text-align:left;padding-bottom:0;}
+    .commit-input{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>ADES <em style="color:var(--gold)">MEDYA</em></h1>
+    <p>Yönetim Paneli</p>
+    <input type="password" id="passInput" placeholder="Şifre" autocomplete="off">
+    <button class="primary" style="width:100%" id="loginBtn">Giriş</button>
+    
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="topbar">
+      <h1>ADES <em>MEDYA</em> <span style="color:var(--dim);font-weight:400;font-size:12px">/ Yönetim Paneli</span></h1>
+      <div class="actions">
+        <span id="statusText"></span>
+        <span id="modeBadge" class="pill">Bağlanıyor…</span>
+        <span id="dirtyBadge" class="pill warn hidden">Kaydedilmemiş</span>
+        <button id="loadJsonBtn" title="Elinizdeki content.json'u panele yükle">İçerik Yükle</button>
+        <button id="reloadBtn" class="ghost" title="Yerel taslağı temizle ve canlı content.json'u yeniden yükle">Sıfırla</button>
+        <button class="primary" id="pushBtn" title="Kaydet ve Git / GitHub'a otomatik push et">🚀 Canlı Yayınla</button>
+        <button id="saveBtn" title="Sadece content.json indir">💾 İndir</button>
+        <button id="logoutBtn" class="ghost" title="Panelden çıkış yap">Çıkış</button>
+      </div>
+    </div>
+    <nav id="tabs">
+      <button data-tab="genel" class="active">Genel / Metinler</button>
+      <button data-tab="kapaklar">Kapaklar</button>
+      <button data-tab="istatistik">İstatistikler</button>
+      <button data-tab="galeri">Galeri</button>
+      <button data-tab="igfeed">Instagram</button>
+      <button data-tab="haberler">Haberler</button>
+      <button data-tab="islerimiz">İşlerimiz</button>
+      <button data-tab="ekip">Ekip</button>
+      <button data-tab="referanslar">Referanslar</button>
+      <button data-tab="partnerler">Partnerler</button>
+      <button data-tab="basvurular">Başvurular</button>
+      <button data-tab="yardim">Git &amp; Ayarlar</button>
+    </nav>
+  </header>
+
+  <div id="draftBanner" class="banner hidden">
+    <span>Kaydedilmemiş yerel taslak yüklendi. Canlı <b>content.json</b> üzerine yazmak için yayınlayabilir veya taslağı silebilirsin.</span>
+    <button class="small" id="discardDraftBtn">Canlıya Dön</button>
+  </div>
+
+  <main>
+    <section class="pane active" data-pane="genel">
+      <h2>Genel &amp; Metinler</h2>
+      <p class="desc">İletişim bilgileri ve sitenin ana metinleri. Kaydettiğinde bu alanlar otomatik olarak siteye yansır.</p>
+      <div class="card" id="genelCard"></div>
+    </section>
+
+    <section class="pane" data-pane="kapaklar">
+      <h2>Kapak Görselleri</h2>
+      <p class="desc">Sayfanın üstündeki (hero) ve "Hakkımızda" bölümündeki büyük görseller. Dosya yükleyebilir ya da doğrudan görsel bağlantısı (URL) yapıştırabilirsin.</p>
+      <div class="card" id="kapakCard"></div>
+    </section>
+
+    <section class="pane" data-pane="istatistik">
+      <h2>İstatistikler</h2>
+      <p class="desc">"Hakkımızda" altındaki sayı/slogan kutuları. Değer ve etiketi değiştir, istediğin kadar ekle.</p>
+      <div class="card" id="statCard"></div>
+      <div class="add-bar"><button class="primary" id="statAdd">+ İstatistik Ekle</button></div>
+    </section>
+
+    <section class="pane" data-pane="galeri">
+      <h2>Galeri Fotoğrafları</h2>
+      <p class="desc">Sitedeki "Alandan kareler" bölümünü yönetir. Görsel ekle/sil, sırasını değiştir. Kategori yazarsan filtre butonları otomatik oluşur.</p>
+      <div class="card" id="galleryCard"></div>
+      <div class="add-bar"><button class="primary" id="galleryAdd">+ Fotoğraf Ekle</button></div>
+    </section>
+
+    <section class="pane" data-pane="igfeed">
+      <h2>Instagram Önizlemesi</h2>
+      <p class="desc">Sitedeki Instagram kareleri. Her kareye <b>paylaşım linki</b> girersen site o gönderinin görselini otomatik çeker (link alanı yeterli, görsel URL'si gerekmez). "Yedek görsel URL" yalnızca link çözülemezse kullanılır. Beğeni/yorum sayılarını boş bırakırsan otomatik veriler gelmez, o zaman rakamları elle yaz.</p>
+      <div class="card" id="igCard"></div>
+      <div class="add-bar"><button class="primary" id="igAdd">+ Kare Ekle</button></div>
+    </section>
+
+    <section class="pane" data-pane="haberler">
+      <h2>Haberler / Blog</h2>
+      <p class="desc">Sitedeki "Sahne notları" bölümü. Haber ekle, başlık/metin/görsel düzenle, link ekle ya da sil.</p>
+      <div class="card" id="blogCard"></div>
+      <div class="add-bar"><button class="primary" id="blogAdd">+ Haber Ekle</button></div>
+    </section>
+
+    <section class="pane" data-pane="islerimiz">
+      <h2>İşlerimiz</h2>
+      <p class="desc">Sitedeki "İşlerimiz" portföy bölümü. Her kart: kapak görseli + ana başlık (örn. <b>MUNIYF</b>) + alt başlıklar. Alt başlık eklersen (örn. Gün 1, Gün 2) kart, siteye tıklanınca açılan yeni ekranda o başlıkları listeler ve her biri kendi Google Drive / Google Fotoğraflar linkine gider. Alt başlık eklemezsen kart, "Tek Galeri Linki" alanındaki tek linke gider.</p>
+      <div class="card" id="islerimizCard"></div>
+      <div class="add-bar"><button class="primary" id="islerimizAdd">+ İş Ekle</button></div>
+    </section>
+
+    <section class="pane" data-pane="ekip">
+      <h2>Ekip Üyeleri</h2>
+      <p class="desc">"Objektifin arkasındakiler" bölümü. Üye ekle, fotoğrafını ve Instagram'ını düzenle, sil.</p>
+      <div class="card" id="teamCard"></div>
+      <div class="add-bar"><button class="primary" id="teamAdd">+ Üye Ekle</button></div>
+    </section>
+
+    <section class="pane" data-pane="referanslar">
+      <h2>Müşteri Yorumları</h2>
+      <p class="desc">Site altındaki yorum kartları. Yorumu ve üstteki etiketi değiştir, istediğin kadar ekle.</p>
+      <div class="card" id="testiCard"></div>
+      <div class="add-bar"><button class="primary" id="testiAdd">+ Yorum Ekle</button></div>
+    </section>
+
+    <section class="pane" data-pane="partnerler">
+      <h2>Partnerler (kayan şerit)</h2>
+      <p class="desc">Sitenin altındaki kayan marka şeridi. İsim ekleyebilir/silebilirsin.</p>
+      <div class="card" id="partnerCard"></div>
+      <div class="add-bar"><button class="primary" id="partnerAdd">+ Partner Ekle</button></div>
+    </section>
+
+    <section class="pane" data-pane="basvurular">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+        <h2 style="margin:0">Başvurular &amp; Randevular</h2>
+        <button class="small" id="refreshAppsBtn">↻ Yenile</button>
+      </div>
+      <p class="desc">Sitedeki "Ekibe Katıl" ve "Rezervasyon" formlarından gelen kayıtlar. Yerel modda <code>data/applications.json</code> dosyasına, Cloudflare Pages'de ise KV deposuna kaydedilir. "Cevap Yaz" başvuranın e-postasına direkt mail açar.</p>
+      <div class="card" id="basvuruCard"></div>
+    </section>
+
+    <section class="pane" data-pane="yardim">
+      <h2>Git Push, Yayın &amp; Ayarlar</h2>
+      <p class="desc">Panel, sitenin içeriğini <b style="color:var(--fg)">content.json</b> dosyasında tutar. Yerel sunucu (<code>npm start</code>) ile diske yazar ve otomatik <code>git add / commit / push</code> yapar; Cloudflare Pages üzerinde ise GitHub API aracılığıyla commit eder.</p>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+          <h3 style="margin:0">Git &amp; Sunucu Durumu</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="small" id="gitRefreshBtn">↻ Durumu Yenile</button>
+            <button class="small primary" id="gitPushOnlyBtn">⬆ Şimdi Git Push Yap</button>
+          </div>
+        </div>
+        <div class="gitbox" id="gitStatusBox">Durum kontrol ediliyor…</div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:14px">
+          <label class="toggle"><input type="checkbox" id="autoPushToggle2"> Yayınlarken otomatik git push yap</label>
+          <label class="toggle"><input type="checkbox" id="autoPublishToggle"> Düzenleme yapınca otomatik kaydet ve push et (5 sn)</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Panel Ayarları</h3>
+        <div class="formgrid">
+          <div class="col"><label>Şifre (yerel tarayıcı oturumu)</label><input type="text" id="newPass" placeholder="Yeni şifre yaz"></div>
+          <div class="col" style="justify-content:flex-end"><button id="setPassBtn">Şifreyi Güncelle</button></div>
+        </div>
+        <p style="font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.6">Güvenlik notu: Gerçek doğrulama sunucudaki <code>ADMIN_PASS</code> ortam değişkeni (<code>.env</code> veya Cloudflare Dashboard) ile yapılır. Buradaki şifre güncelleme yalnızca bu tarayıcının gönderdiği oturum anahtarını değiştirir.</p>
+      </div>
+
+      <ol class="help-steps">
+        <li><b>Yerel Kullanım + Oto Git Push:</b> Proje kökünde <code>npm start</code> çalıştırıp <code>http://127.0.0.1:3000/admin.html</code> adresini aç. "Canlı Yayınla" dediğinde <code>public/content.json</code> güncellenir ve git reposu bağlıysa otomatik commit + push yapılır.</li>
+        <li><b>Git Reposu Bağlama (tek seferlik):</b> Eğer klasörde henüz git yoksa terminalde:<br>
+          <code>git init</code> · <code>git remote add origin https://github.com/KULLANICI/REPO.git</code> · <code>git add .</code> · <code>git commit -m "init"</code> · <code>git push -u origin main</code></li>
+        <li><b>Cloudflare Pages (canlı hosting):</b> Cloudflare Dashboard → Pages → Settings → Environment variables bölümüne şunları ekle:<br>
+          <code>ADMIN_PASS</code> = gizli admin şifren · <code>GITHUB_TOKEN</code> = GitHub token (repo yazma yetkili) · <code>GITHUB_REPO</code> = <i>sahip/repo</i> · <code>GITHUB_BRANCH</code> = <i>main</i> · KV binding: <code>APPLICATIONS_KV</code></li>
+        <li><b>Yedeklemek:</b> İstersen <b>💾 İndir</b> ile <code>content.json</code>'u bilgisayarına kaydedip "İçerik Yükle" ile geri yükleyebilirsin.</li>
+      </ol>
+    </section>
+  </main>
+
+  <div class="savebar">
+    <div class="inner">
+      <div class="bar-controls">
+        <label class="toggle" title="Canlı Yayınla butonuna basınca otomatik git commit &amp; push çalıştır">
+          <input type="checkbox" id="autoPushToggle"> Oto Git Push
+        </label>
+        <input type="text" id="commitMsgInput" class="commit-input" placeholder="Commit mesajı (isteğe bağlı)">
+        <span class="hint" id="lastPushHint">Hazır</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="gitPushQuickBtn" class="ghost" title="Bekleyen değişiklikleri hemen push et">⬆ Push</button>
+        <button class="primary" id="pushBtn2">🚀 Canlı Yayınla</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="jsonLoadInput" accept=".json,application/json" style="display:none">
+<div id="toast"></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+
+  var DEFAULTS = {
+    config: {
+      email: 'iletisim.adesmedia@gmail.com',
+      phone: '546 655 52 27',
+      instagram: 'ades.media',
+      city: 'Ankara',
+      heroTag: 'ANKARA MERKEZLİ',
+      heroDesc: 'Konserlerin, etkinliklerin, konferansların sonsuz olmasını sağlayan bir ekibiz. Herkese, herkes için.',
+      aboutTitle: 'Biz kimiz?',
+      aboutText1: 'ADES Medya, markalar, kurumlar ve organizasyonlar için yaratıcı medya ve dijital çözümler üreten bir ajanstır. Fotoğraf ve video prodüksiyonu, sosyal medya içerikleri, grafik tasarım, web tasarımı ve marka yönetimi gibi birçok alanda profesyonel hizmet sunuyor, her projeyi özgün bir bakış açısıyla hayata geçiriyoruz.',
+      aboutText2: 'Konferanslardan kurumsal etkinliklere, MUN organizasyonlarından bireysel projelere kadar farklı ölçekte çalışmalar gerçekleştiriyor; kaliteli içerik, yaratıcı fikirler ve güçlü görsel deneyimlerle markaların hikâyelerini etkili bir şekilde anlatmalarına yardımcı oluyoruz.',
+      galleryTitle: 'Alandan kareler',
+      teamTitle: 'Objektifin arkasındakiler',
+      blogTitle: 'Sahne notları',
+      testiEyebrow: 'Organizatörler Ne Diyor',
+      testiTitle: 'Sahne bizi tanıyor',
+      covers: {
+        hero: 'https://i.imgur.com/DpyJB6C.png',
+        about: ''
+      },
+      stats: [
+        {value:'ÇOK YAKINDA', label:'Etkinlik'},
+        {value:'ÇOK YAKINDA', label:'Şehir'},
+        {value:'ÇOK YAKINDA', label:'Festival Ortaklığı'},
+        {value:'ÇOK YAKINDA', label:'Ekip Üyesi'}
+      ]
+    },
+    gallery: [],
+    igfeed: [],
+    blog: [],
+    islerimiz: [],
+    team: [],
+    testimonials: [],
+    partners: [],
+  };
+
+  var LS_DATA = 'ades_admin_data';
+  var LS_DIRTY = 'ades_admin_dirty';
+  var LS_PASS = 'ades_admin_pass';
+  var LS_LOGIN = 'ades_admin_logged';
+  var LS_AUTO_PUSH = 'ades_admin_auto_push';
+  var LS_AUTO_PUBLISH = 'ades_admin_auto_publish';
+  var pass = localStorage.getItem(LS_PASS) || 'ades2026';
+  var data = JSON.parse(JSON.stringify(DEFAULTS));
+  var serverMode = 'static'; // 'local' | 'cloudflare' | 'static'
+  var autoPush = localStorage.getItem(LS_AUTO_PUSH) !== '0';
+  var autoPublish = localStorage.getItem(LS_AUTO_PUBLISH) === '1';
+  var autoPublishTimer = null;
+  var isPublishing = false;
+  var isDirty = localStorage.getItem(LS_DIRTY) === '1';
+
+  function authHeaders(extra){
+    var h = {'x-admin-token': pass};
+    if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+    return h;
+  }
+
+  function updateDirtyUI(){
+    var db = $('dirtyBadge');
+    if(db) db.classList.toggle('hidden', !isDirty);
+  }
+
+  function syncPushToggles(){
+    if($('autoPushToggle')) $('autoPushToggle').checked = autoPush;
+    if($('autoPushToggle2')) $('autoPushToggle2').checked = autoPush;
+    if($('autoPublishToggle')) $('autoPublishToggle').checked = autoPublish;
+    var quick = $('gitPushQuickBtn'), only = $('gitPushOnlyBtn');
+    if(serverMode === 'cloudflare'){
+      if(quick) quick.classList.add('hidden');
+      if(only) only.classList.add('hidden');
+    } else {
+      if(quick) quick.classList.remove('hidden');
+      if(only) only.classList.remove('hidden');
+    }
+  }
+
+  function scheduleAutoPublish(){
+    clearTimeout(autoPublishTimer);
+    if(!autoPublish || serverMode === 'static') return;
+    if($('lastPushHint')) $('lastPushHint').textContent = 'Otomatik push 5 sn içinde…';
+    autoPublishTimer = setTimeout(function(){
+      if(isDirty && !isPublishing) pushLive({ auto: true });
+    }, 5000);
+  }
+
+  function mergeDeep(base, ext){
+    if(!ext) return base;
+    if(Array.isArray(ext)) return ext.slice();
+    if(typeof ext !== 'object') return ext;
+    var out = {};
+    Object.keys(base||{}).forEach(function(k){ out[k] = mergeDeep(base[k], ext[k]); });
+    Object.keys(ext||{}).forEach(function(k){ if(!(k in out)) out[k] = ext[k]; });
+    return out;
+  }
+
+  function normalizeBlockedDates(){
+    if(data && data.config){
+      var bd = data.config.blockedDates;
+      if(typeof bd === 'string' && !Array.isArray(bd)){
+        data.config.blockedDates = bd.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+      } else if(Array.isArray(bd)){
+        data.config.blockedDates = bd.map(String);
+      }
+    }
+  }
+
+  function persist(opts){
+    normalizeBlockedDates();
+    localStorage.setItem(LS_DATA, JSON.stringify(data));
+    if(!opts || opts.dirty !== false){
+      isDirty = true;
+      localStorage.setItem(LS_DIRTY, '1');
+      updateDirtyUI();
+      scheduleAutoPublish();
+    }
+  }
+
+  function clearDirty(){
+    isDirty = false;
+    clearTimeout(autoPublishTimer);
+    localStorage.removeItem(LS_DIRTY);
+    localStorage.removeItem(LS_DATA);
+    updateDirtyUI();
+    if($('draftBanner')) $('draftBanner').classList.add('hidden');
+  }
+  function getPath(path){ return path.split('.').reduce(function(o,k){ return o && o[k]; }, data); }
+  function setPath(path, val){
+    var keys = path.split('.');
+    var o = data;
+    for(var i=0;i<keys.length-1;i++){ if(!o[keys[i]]) o[keys[i]] = {}; o = o[keys[i]]; }
+    o[keys[keys.length-1]] = val;
+  }
+
+  function toast(msg, kind){
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'show' + (kind === 'err' ? ' err' : (kind === 'warn' ? ' warn' : ''));
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove('show'); }, kind === 'err' ? 5000 : 3400);
+  }
+
+  function fieldRow(label, bind, val, opts){
+    opts = opts || {};
+    var wrap = document.createElement('div');
+    wrap.className = 'col' + (opts.full ? ' full' : '');
+    var lab = document.createElement('label');
+    lab.textContent = label;
+    wrap.appendChild(lab);
+    if(opts.type === 'textarea'){
+      var ta = document.createElement('textarea');
+      ta.value = val || '';
+      ta.setAttribute('data-bind', bind);
+      ta.placeholder = opts.placeholder || '';
+      wrap.appendChild(ta);
+    } else if(opts.type === 'select'){
+      var sel = document.createElement('select');
+      sel.setAttribute('data-bind', bind);
+      (opts.options||[]).forEach(function(o){
+        var op = document.createElement('option');
+        op.value = o;
+        op.textContent = o || '(normal)';
+        if(String(val) === String(o)) op.selected = true;
+        sel.appendChild(op);
+      });
+      wrap.appendChild(sel);
+    } else if(opts.type === 'image'){
+      wrap.appendChild(imageField(bind, val));
+    } else {
+      var inp = document.createElement('input');
+      inp.value = val || '';
+      inp.setAttribute('data-bind', bind);
+      inp.placeholder = opts.placeholder || '';
+      wrap.appendChild(inp);
+    }
+    return wrap;
+  }
+
+  // Dolu günleri takvimden tıklayarak işaretler; yukarıdaki metin kutusunu günceller
+  function busyPicker(ta){
+    var box = document.createElement('div'); box.className = 'col full';
+    var cur = new Date(); cur.setDate(1);
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function list(){ return ta.value.split(',').map(function(s){ return s.trim(); }).filter(Boolean); }
+    function draw(){
+      var y = cur.getFullYear(), m = cur.getMonth(), busy = list();
+      var html = '<div style="display:flex;justify-content:space-between;align-items:center;max-width:320px;margin-bottom:8px">' +
+        '<button type="button" data-m="-1">‹</button><b>' + cur.toLocaleDateString('tr-TR',{month:'long',year:'numeric'}) + '</b><button type="button" data-m="1">›</button></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:320px">';
+      ['Pt','Sa','Ça','Pe','Cu','Ct','Pa'].forEach(function(d){ html += '<small style="text-align:center">' + d + '</small>'; });
+      for(var s=0;s<(cur.getDay()+6)%7;s++) html += '<span></span>';
+      for(var d=1;d<=new Date(y,m+1,0).getDate();d++){
+        var id = y + '-' + pad(m+1) + '-' + pad(d), on = busy.indexOf(id) >= 0;
+        html += '<button type="button" data-d="' + id + '" aria-pressed="' + on + '" style="padding:8px 0;cursor:pointer;border:1px solid #999;border-radius:4px;' + (on ? 'background:#c0392b;color:#fff' : 'background:#fff;color:#111') + '">' + d + '</button>';
+      }
+      box.innerHTML = html + '</div><small>Güne tıkla: kırmızı = dolu. Sonra değişiklikleri kaydet ve yayınla.</small>';
+    }
+    box.addEventListener('click', function(e){
+      var t = e.target.closest('button'); if(!t) return;
+      if(t.dataset.m){ cur.setMonth(cur.getMonth() + +t.dataset.m); }
+      else {
+        var busy = list(), i = busy.indexOf(t.dataset.d);
+        if(i >= 0) busy.splice(i,1); else busy.push(t.dataset.d);
+        ta.value = busy.sort().join(', ');
+        ta.dispatchEvent(new Event('input', {bubbles:true}));
+        ta.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      draw();
+    });
+    ta.addEventListener('input', draw);
+    draw();
+    return box;
+  }
+
+  function imageField(bind, val){
+    var box = document.createElement('div');
+    box.className = 'imgfield';
+    var main = document.createElement('div');
+    main.className = 'main';
+    var urlRow = document.createElement('div');
+    urlRow.className = 'url-row';
+    var inp = document.createElement('input');
+    inp.value = val || '';
+    inp.setAttribute('data-bind', bind);
+    inp.placeholder = 'Görsel URL veya yükle...';
+    var lab = document.createElement('label');
+    lab.className = 'uploadlab';
+    lab.textContent = 'Yükle';
+    var fi = document.createElement('input');
+    fi.type = 'file';
+    fi.accept = 'image/*';
+    lab.appendChild(fi);
+    urlRow.appendChild(inp);
+    urlRow.appendChild(lab);
+    main.appendChild(urlRow);
+    var img = document.createElement('img');
+    img.className = 'prev';
+    img.alt = 'önizleme';
+    main.appendChild(img);
+    box.appendChild(main);
+    var sep = document.createElement('div');
+    box.appendChild(sep);
+
+    function refreshPrev(){
+      var v = inp.value.trim();
+      if(v){ img.src = v; img.style.display = 'block'; } else { img.style.display = 'none'; }
+    }
+    refreshPrev();
+    inp.addEventListener('input', function(){
+      refreshPrev();
+      setPath(bind, inp.value);
+      persist();
+    });
+    fi.addEventListener('change', function(){
+      var file = fi.files && fi.files[0];
+      if(!file) return;
+      resizeImage(file, function(url){
+        inp.value = url;
+        refreshPrev();
+        setPath(bind, url);
+        persist();
+        toast('Görsel eklendi ve küçültüldü.');
+      });
+    });
+    return box;
+  }
+
+  function resizeImage(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = new Image();
+      img.onload = function(){
+        var maxW = 1400;
+        var scale = Math.min(1, maxW / (img.width || maxW));
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function(){ toast('Görsel okunamadı!'); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function listItem(container, path, fields, titleFn, addFields){
+    var arr = getPath(path) || [];
+    var frag = document.createDocumentFragment();
+    arr.forEach(function(item, idx){
+      var div = document.createElement('div');
+      div.className = 'item';
+      var head = document.createElement('div');
+      head.className = 'item-head';
+      var t = document.createElement('span');
+      t.className = 'item-title';
+      t.textContent = titleFn(item, idx);
+      head.appendChild(t);
+      var acts = document.createElement('div');
+      acts.className = 'item-actions';
+      var up = document.createElement('button');
+      up.className = 'small ghost'; up.textContent = '↑';
+      up.disabled = idx === 0;
+      up.onclick = function(){ arr.splice(idx,1); arr.splice(idx-1,0,item); commit(); };
+      var down = document.createElement('button');
+      down.className = 'small ghost'; down.textContent = '↓';
+      down.disabled = idx === arr.length-1;
+      down.onclick = function(){ arr.splice(idx,1); arr.splice(idx+1,0,item); commit(); };
+      var del = document.createElement('button');
+      del.className = 'small danger ghost'; del.textContent = 'Sil';
+      del.onclick = function(){ arr.splice(idx,1); commit(); };
+      acts.appendChild(up); acts.appendChild(down); acts.appendChild(del);
+      head.appendChild(acts);
+      div.appendChild(head);
+
+      var grid = document.createElement('div');
+      grid.className = 'formgrid';
+      fields.forEach(function(f){
+        var bind = path + '.' + idx + '.' + f.key;
+        grid.appendChild(fieldRow(f.label, bind, item[f.key], f));
+      });
+      div.appendChild(grid);
+      frag.appendChild(div);
+    });
+    container.innerHTML = '';
+    container.appendChild(frag);
+  }
+
+  function commit(){ renderAll(); persist(); }
+
+  function renderGenel(){
+    var c = $('genelCard');
+    c.innerHTML = '';
+    var g = document.createElement('div');
+    g.className = 'formgrid';
+    var cfg = data.config;
+    [ ['email','E-posta'], ['phone','Telefon (örn. 546 655 52 27)'], ['instagram','Instagram kullanıcı adı'], ['city','Şehir'] ].forEach(function(f){
+      g.appendChild(fieldRow(f[1], 'config.'+f[0], cfg[f[0]]));
+    });
+    c.appendChild(g);
+
+    var card2 = document.createElement('div');
+    card2.className = 'card';
+    var h3 = document.createElement('h3'); h3.textContent = 'Ana Sayfa Metinleri'; card2.appendChild(h3);
+    var g2 = document.createElement('div'); g2.className = 'formgrid';
+    g2.appendChild(fieldRow('Hero etiketi (üst şerit)', 'config.heroTag', cfg.heroTag));
+    g2.appendChild(fieldRow('Galeri başlığı', 'config.galleryTitle', cfg.galleryTitle));
+    g2.appendChild(fieldRow('Hero açıklaması', 'config.heroDesc', cfg.heroDesc, {type:'textarea', full:true}));
+    g2.appendChild(fieldRow('Hakkımızda başlığı', 'config.aboutTitle', cfg.aboutTitle));
+    g2.appendChild(fieldRow('Ekip başlığı', 'config.teamTitle', cfg.teamTitle));
+    g2.appendChild(fieldRow('Hakkımızda metni 1', 'config.aboutText1', cfg.aboutText1, {type:'textarea', full:true}));
+    g2.appendChild(fieldRow('Hakkımızda metni 2', 'config.aboutText2', cfg.aboutText2, {type:'textarea', full:true}));
+    g2.appendChild(fieldRow('Haberler başlığı', 'config.blogTitle', cfg.blogTitle));
+    g2.appendChild(fieldRow('Yorumlar etiketi', 'config.testiEyebrow', cfg.testiEyebrow));
+    g2.appendChild(fieldRow('Yorumlar başlığı', 'config.testiTitle', cfg.testiTitle));
+    g2.appendChild(fieldRow('Dolu Tarihler (YYYY-AA-GG, virgülle)', 'config.blockedDates', (cfg.blockedDates||[]).join(', '), {type:'textarea', full:true}));
+    g2.appendChild(busyPicker(g2.lastChild.querySelector('textarea')));
+    g2.appendChild(fieldRow('Hakkımızda 1, İngilizce (isteğe bağlı)', 'config.aboutText1En', cfg.aboutText1En, {type:'textarea', full:true}));
+    g2.appendChild(fieldRow('Hakkımızda 2, İngilizce (isteğe bağlı)', 'config.aboutText2En', cfg.aboutText2En, {type:'textarea', full:true}));
+    card2.appendChild(g2);
+    c.appendChild(card2);
+  }
+
+  function renderKapak(){
+    var c = $('kapakCard');
+    c.innerHTML = '';
+    var g = document.createElement('div'); g.className = 'formgrid';
+    g.appendChild(fieldRow('Hero (üst) kapak görseli', 'config.covers.hero', data.config.covers.hero, {type:'image', full:true}));
+    g.appendChild(fieldRow('Hakkımızda kapak görseli', 'config.covers.about', data.config.covers.about, {type:'image', full:true}));
+    c.appendChild(g);
+  }
+
+  function renderStats(){
+    listItem($('statCard'), 'config.stats',
+      [{key:'value',label:'Değer / Slogan'},{key:'label',label:'Etiket'}],
+      function(it, i){ return 'İstatistik ' + (i+1) + ' — ' + (it.label || ''); });
+  }
+
+  function renderGallery(){
+    listItem($('galleryCard'), 'gallery',
+      [
+        {key:'image',label:'Görsel',type:'image',full:true},
+        {key:'title',label:'Başlık'},
+        {key:'category',label:'Kategori (filtre)'},
+        {key:'meta',label:'Alt yazı'},
+        {key:'size',label:'Boyut',type:'select',options:['','wide','tall']}
+      ],
+      function(it, i){ return (i+1) + '. ' + (it.title || 'Görsel'); });
+  }
+
+  function renderIg(){
+    listItem($('igCard'), 'igfeed',
+      [
+        {key:'link',label:'Instagram paylaşım linki (görseli otomatik çekilir)',full:true},
+        {key:'image',label:'Yedek görsel URL (link çalışmazsa)',type:'image',full:true},
+        {key:'likes',label:'Beğeni (opsiyonel)'},
+        {key:'comments',label:'Yorum (opsiyonel)'}
+      ],
+      function(it, i){ return 'Kare ' + (i+1) + (it.link ? ' — bağlı' : ''); });
+  }
+
+  function renderBlog(){
+    listItem($('blogCard'), 'blog',
+      [
+        {key:'image',label:'Görsel',type:'image',full:true},
+        {key:'title',label:'Başlık'},
+        {key:'tag',label:'Etiket'},
+        {key:'date',label:'Tarih'},
+        {key:'link',label:'Link (yoksa # bırak)'},
+        {key:'excerpt',label:'Özet metin',type:'textarea',full:true}
+      ],
+      function(it){ return it.title || 'Yeni haber'; });
+  }
+
+  // -- İşlerimiz: kart + alt başlıklar (Gün 1, Gün 2 ...) --
+  function actBtn(txt, cls, disabled, fn){
+    var b = document.createElement('button');
+    b.className = cls;
+    b.textContent = txt;
+    b.disabled = !!disabled;
+    b.onclick = fn;
+    return b;
+  }
+  function subList(base){ return getPath(base); }
+  function addSub(base){
+    var subs = subList(base);
+    if(!Array.isArray(subs)){ subs = []; setPath(base, subs); }
+    subs.push({title:'', link:''});
+    commit();
+  }
+  // recursive: alt seviyeye ekle (base = path to array)
+  function addSubAt(pathArr){
+    var subs = getPath(pathArr);
+    if(!Array.isArray(subs)){ subs = []; setPath(pathArr, subs); }
+    subs.push({title:'', link:''});
+    commit();
+  }
+  function moveSub(base, j, dir){
+    var subs = subList(base) || [];
+    var k = j + dir;
+    if(k < 0 || k >= subs.length) return;
+    var t = subs[j]; subs[j] = subs[k]; subs[k] = t;
+    commit();
+  }
+  function delSub(base, j){
+    var subs = subList(base) || [];
+    subs.splice(j, 1);
+    commit();
+  }
+  function subEditor(idx){
+    var baseArr = 'islerimiz.' + idx + '.subs';
+    var box = document.createElement('div');
+    box.className = 'subs';
+
+    var head = document.createElement('div');
+    head.className = 'subs-head';
+    var lb = document.createElement('span');
+    lb.textContent = 'Alt Başlıklar (Gün 1, Gün 2 …)';
+    head.appendChild(lb);
+    head.appendChild(actBtn('+ Alt Başlık Ekle', 'small primary', false, function(){ addSub(baseArr); }));
+    box.appendChild(head);
+
+    var hint = document.createElement('div');
+    hint.className = 'subs-hint';
+    hint.textContent = 'Sitede bu karta tıklanınca yeni bir ekran açılır. Her satırın içinde tekrar "+ Alt Başlık Ekle" ile istediğin kadar bölebilirsin (Gün 1 → Coffee Breaks → ...).';
+    box.appendChild(hint);
+
+    function renderTree(arrPath, level){
+      var arr = getPath(arrPath);
+      if(!Array.isArray(arr) || !arr.length){
+        if(level === 0){
+          var none = document.createElement('div');
+          none.className = 'subs-hint';
+          none.style.color = 'var(--dim)';
+          none.textContent = 'Henüz alt başlık yok.';
+          return none;
+        }
+        return document.createElement('div');
+      }
+      var wrap = document.createElement('div');
+      if(level > 0) wrap.className = 'subs-nested';
+      arr.forEach(function(s, j){
+        var row = document.createElement('div');
+        row.className = 'subs-row';
+        var num = document.createElement('span');
+        num.className = 'subs-num';
+        num.textContent = level === 0 ? String(j + 1) : '•';
+        row.appendChild(num);
+        row.appendChild(fieldRow('Başlık', arrPath + '.' + j + '.title', s.title, {placeholder: level === 0 ? 'Gün 1' : 'Alt başlık'}));
+        row.appendChild(fieldRow('Link (Drive / Google Fotoğraflar)', arrPath + '.' + j + '.link', s.link, {placeholder:'https://drive.google.com/…'}));
+        var acts = document.createElement('div');
+        acts.className = 'subs-acts';
+        acts.appendChild(actBtn('↑', 'small ghost', j === 0, function(){ moveSub(arrPath, j, -1); }));
+        acts.appendChild(actBtn('↓', 'small ghost', j === arr.length - 1, function(){ moveSub(arrPath, j, 1); }));
+        acts.appendChild(actBtn('+ Alt', 'small ghost', false, function(){ addSubAt(arrPath + '.' + j + '.subs'); commit(); }));
+        acts.appendChild(actBtn('Sil', 'small danger ghost', false, function(){
+          if(confirm('Bu satır ve tüm alt başlıkları silinsin mi?')){ delSub(arrPath, j); commit(); }
+        }));
+        row.appendChild(acts);
+        wrap.appendChild(row);
+        // recursive children
+        var childWrap = renderTree(arrPath + '.' + j + '.subs', level + 1);
+        if(childWrap && childWrap.childNodes && childWrap.childNodes.length){ wrap.appendChild(childWrap); }
+      });
+      return wrap;
+    }
+    var tree = renderTree(baseArr, 0);
+    box.appendChild(tree);
+    return box;
+  }
+  function renderIslerimiz(){
+    var card = $('islerimizCard');
+    listItem(card, 'islerimiz',
+      [
+        {key:'image',label:'Kapak Görseli',type:'image',full:true},
+        {key:'title',label:'Ana Başlık (örn. MUNIYF)'},
+        {key:'link',label:'Tek Galeri Linki (alt başlık eklemezsen bu kullanılır)',full:true},
+        {key:'category',label:'Kategori (sitede filtre olarak görünür)',type:'select',options:['Etkinlik','Konferans','Festival','Sosyal Medya','Video Prodüksiyon','Fotoğraf','Grafik Tasarım','Marka','Web Tasarım']},
+        {key:'year',label:'Yıl',placeholder:'örn. 2026'},
+        {key:'description',label:'Kısa açıklama (arşiv kartında görünür)',type:'textarea',full:true},
+        {key:'video',label:'Video bağlantısı (.mp4 ya da .webm, varsa görsel yerine oynar)',full:true},
+        {key:'process',label:'Süreç notu (proje sayfasında görünür, isteğe bağlı)',type:'textarea',full:true},
+        {key:'descriptionEn',label:'Kısa açıklama, İngilizce (isteğe bağlı)',type:'textarea',full:true},
+        {key:'processEn',label:'Süreç notu, İngilizce (isteğe bağlı)',type:'textarea',full:true}
+      ],
+      function(it){
+        var n = (it.subs && it.subs.length) ? (' · ' + it.subs.length + ' alt başlık') : '';
+        return (it.title || 'Yeni iş') + n;
+      });
+    var rows = card.querySelectorAll('.item');
+    Array.prototype.forEach.call(rows, function(el, idx){ el.appendChild(subEditor(idx)); });
+  }
+
+  function renderTeam(){
+    listItem($('teamCard'), 'team',
+      [
+        {key:'image',label:'Fotoğraf',type:'image',full:true},
+        {key:'name',label:'İsim'},
+        {key:'rank',label:'Seviye',type:'select',options:['','Lider','Başkan','Üye']},
+        {key:'group',label:'Bölüm',type:'select',options:['','Design&IT','Press','IT']},
+        {key:'role',label:'Görev / Ünvan'},
+        {key:'instagram',label:'Instagram kullanıcı adı'}
+      ],
+      function(it){ return it.name || 'Üye'; });
+  }
+
+  function renderTesti(){
+    listItem($('testiCard'), 'testimonials',
+      [
+        {key:'quote',label:'Yorum',type:'textarea',full:true},
+        {key:'title',label:'Etiket (ör. Mekan Yönetimi)'}
+      ],
+      function(it){ return it.title || 'Yorum'; });
+  }
+
+  function renderPartners(){
+    listItem($('partnerCard'), 'partners',
+      [{key:'name',label:'İsim'}],
+      function(it, i){ return 'Partner ' + (i+1) + ' — ' + (it.name || ''); });
+  }
+
+  // -- Başvurular: sunucudaki KV veya yerel JSON listesini gösterir --
+  function renderBasvurular(){
+    var c = $('basvuruCard');
+    if(!c) return;
+    c.innerHTML = '<div style="color:var(--dim);padding:8px 0">Yükleniyor…</div>';
+    fetch('/api/applications', {cache:'no-store', headers: authHeaders()})
+      .then(function(r){ return r.json().catch(function(){ return {ok:false, error:'Sunucu yanıtı okunamadı'}; }); })
+      .then(function(j){
+        if(!j || !j.ok){
+          c.innerHTML = '<div style="color:var(--red);padding:8px 0">Başvurular çekilemedi: ' + esc((j && j.error) || 'bilinmiyor') + '</div>';
+          return;
+        }
+        if(!j.items || !j.items.length){
+          c.innerHTML = '<div style="color:var(--dim);padding:8px 0">Henüz başvuru yok — formdan bir kayıt gönderildiğinde burada görünür.</div>';
+          return;
+        }
+        c.innerHTML = '';
+        j.items.forEach(function(it){
+          var div = document.createElement('div'); div.className = 'item';
+          var head = document.createElement('div'); head.className = 'item-head';
+          var title = document.createElement('div'); title.className = 'item-title';
+          var dateStr = '';
+          try{ dateStr = new Date(it.created_at).toLocaleString('tr-TR'); }catch(e){ dateStr = ''; }
+          title.textContent = (dateStr ? dateStr + ' · ' : '') + (it.type || it.subject || 'Başvuru');
+          head.appendChild(title);
+          var acts = document.createElement('div'); acts.className = 'item-actions';
+          var f = it.fields || {};
+          var emailOf = f.email || f['E-posta'] || f['E-mail'] || '';
+          var statusTxt = document.createElement('span');
+          statusTxt.style.fontSize = '11px';
+          statusTxt.textContent = it.email_status === 'delivered' ? '✅ e-posta gönderildi' : (it.email_state === 'sent' ? '✅ e-posta gönderildi' : '💾 kayıt güvende');
+          statusTxt.style.color = it.email_status === 'delivered' || it.email_state === 'sent' ? 'var(--gold)' : 'var(--dim)';
+          acts.appendChild(statusTxt);
+          if(emailOf){
+            var mailBtn = document.createElement('a');
+            mailBtn.textContent = 'Cevap Yaz';
+            mailBtn.href = 'mailto:' + emailOf + '?subject=' + encodeURIComponent('ADES Medya — Yanıt');
+            mailBtn.style.cssText = 'display:inline-block;padding:4px 9px;font-size:11px;border:1px solid var(--line2);border-radius:6px;color:var(--fg);text-decoration:none;';
+            mailBtn.onmouseover = function(){ this.style.borderColor = 'var(--gold)'; this.style.color = 'var(--gold)'; };
+            mailBtn.onmouseout = function(){ this.style.borderColor = 'var(--line2)'; this.style.color = 'var(--fg)'; };
+            acts.appendChild(mailBtn);
+          }
+          if(it.id){
+            var delBtn = document.createElement('button');
+            delBtn.className = 'small danger ghost';
+            delBtn.textContent = 'Sil';
+            delBtn.onclick = function(){
+              if(!confirm('Bu başvuru kalıcı olarak silinsin mi?')) return;
+              fetch('/api/applications?id=' + encodeURIComponent(it.id), {method:'DELETE', headers: authHeaders()})
+                .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+                .then(function(dj){
+                  if(dj && dj.ok){ toast('Başvuru silindi.'); renderBasvurular(); }
+                  else toast('Silinemedi: ' + ((dj && dj.error) || 'bilinmiyor'), 'err');
+                }).catch(function(){ toast('Bağlantı hatası.', 'err'); });
+            };
+            acts.appendChild(delBtn);
+          }
+          head.appendChild(acts);
+          div.appendChild(head);
+          Object.keys(f).forEach(function(k){
+            if(f[k] === '' || f[k] == null) return;
+            var row = document.createElement('div');
+            row.style.cssText = 'font-size:13px;margin:4px 0;line-height:1.5';
+            var lb = document.createElement('b'); lb.textContent = k + ': '; lb.style.color = 'var(--dim)';
+            row.appendChild(lb);
+            row.appendChild(document.createTextNode(String(f[k])));
+            div.appendChild(row);
+          });
+          if(it.email_error){
+            var er = document.createElement('div');
+            er.textContent = 'Not: ' + it.email_error;
+            er.style.cssText = 'font-size:11px;color:var(--dim);margin-top:6px';
+            div.appendChild(er);
+          }
+          c.appendChild(div);
+        });
+      })
+      .catch(function(){
+        c.innerHTML = '<div style="color:var(--red);padding:8px 0">Bağlantı kurulamadı. Yerel modda <code>npm start</code> çalıştır.</div>';
+      });
+  }
+
+  function renderGitInfo(st){
+    var badge = $('modeBadge');
+    var box = $('gitStatusBox');
+    if(!st){
+      serverMode = 'static';
+      if(badge){ badge.textContent = 'Statik Mod'; badge.className = 'pill warn'; }
+      if(box) box.innerHTML = 'Arka uç sunucusu bulunamadı.\nOto git push için proje klasöründe <b>npm start</b> çalıştırıp <b>http://127.0.0.1:3000/admin.html</b> adresini aç veya Cloudflare Pages üzerine yayınla.';
+      syncPushToggles();
+      return;
+    }
+    serverMode = st.mode || 'local';
+    var g = st.git || {};
+    if(badge){
+      if(serverMode === 'cloudflare'){
+        badge.textContent = g.hasRemote ? 'Cloudflare · GitHub ✓' : 'Cloudflare · Env Eksik';
+        badge.className = 'pill ' + (g.hasRemote ? 'ok' : 'warn');
+      } else {
+        badge.textContent = g.isRepo ? (g.hasRemote ? 'Local · Git ✓' : 'Local · Remote Yok') : 'Local · Git Yok';
+        badge.className = 'pill ' + (g.isRepo && g.hasRemote ? 'ok' : 'warn');
+      }
+    }
+    if(box){
+      var lines = [];
+      lines.push('Mod            : ' + (serverMode === 'cloudflare' ? 'Cloudflare Pages Functions (GitHub API)' : 'Yerel Node.js Sunucusu'));
+      lines.push('Yetkilendirme  : ' + (st.authorized ? 'Doğrulandı ✓' : 'Şifre eşleşmiyor!'));
+      lines.push('Dosya          : ' + (g.contentPath || 'public/content.json'));
+      if(serverMode === 'cloudflare'){
+        lines.push('GitHub Repo    : ' + (g.remote || '(GITHUB_REPO tanımlı değil)'));
+        lines.push('Branch         : ' + (g.branch || 'main'));
+        lines.push('KV Deposu      : ' + (st.hasKv ? 'Bağlı ✓' : 'Bağlı değil'));
+        lines.push('E-posta        : ' + (st.hasEmail ? 'Resend aktif ✓' : 'Yapılandırılmamış'));
+      } else {
+        lines.push('Git Repo       : ' + (g.isRepo ? 'Evet ✓' : 'Hayır (git init gerekli)'));
+        lines.push('Remote         : ' + (g.hasRemote ? ((g.remote || 'origin') + ' → ' + (g.remoteUrl || '')) : 'Yok (git remote add origin <url> gerekli)'));
+        lines.push('Branch         : ' + (g.branch || 'main'));
+        lines.push('Bekleyen Commit: ' + (g.ahead || 0));
+        if(g.lastCommit) lines.push('Son Commit     : ' + g.lastCommit);
+        if(g.changedFiles && g.changedFiles.length){
+          lines.push('Değişen Dosya  :\n  ' + g.changedFiles.slice(0, 12).join('\n  '));
+        } else if(g.isRepo){
+          lines.push('Çalışma Alanı  : Temiz');
+        }
+        if(g.message) lines.push('\nDurum: ' + g.message);
+      }
+      box.textContent = lines.join('\n');
+    }
+    syncPushToggles();
+  }
+
+  function refreshStatus(){
+    return fetch('/api/status', {cache:'no-store', headers: authHeaders()})
+      .then(function(r){ if(!r.ok) throw new Error('yok'); return r.json(); })
+      .then(function(j){ renderGitInfo(j); return j; })
+      .catch(function(){ renderGitInfo(null); return null; });
+  }
+
+  function renderAll(){
+    renderGenel();
+    renderKapak();
+    renderStats();
+    renderGallery();
+    renderIg();
+    renderBlog();
+    renderIslerimiz();
+    renderTeam();
+    renderTesti();
+    renderPartners();
+    $('statusText').textContent = data.config ? (data.config.instagram ? '@'+data.config.instagram : '') : '';
+  }
+
+  // -- init data --
+  // Önce CANLI content.json'u çek (sitede ne varsa onu göster).
+  // Yerel autosave (localStorage) yalnızca kaydedilmemiş düzenlemeleri
+  // örtüşmeyen alanlar için üstüne uygular. Böylece panel her zaman günceldir.
+  function init(){
+    syncPushToggles();
+    updateDirtyUI();
+    refreshStatus();
+    fetch('content.json', {cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('yok');
+      return r.json();
+    }).then(function(j){
+      data = mergeDeep(JSON.parse(JSON.stringify(DEFAULTS)), j);
+      var saved = localStorage.getItem(LS_DATA);
+      if(isDirty && saved){
+        try{
+          var edit = JSON.parse(saved);
+          data = edit;
+          if($('draftBanner')) $('draftBanner').classList.remove('hidden');
+          toast('Kaydedilmemiş yerel taslak yüklendi.', 'warn');
+        }catch(e){ clearDirty(); }
+      } else {
+        if($('draftBanner')) $('draftBanner').classList.add('hidden');
+      }
+      renderAll();
+    }).catch(function(){
+      var saved = localStorage.getItem(LS_DATA);
+      try{
+        data = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULTS));
+      }catch(e){ data = JSON.parse(JSON.stringify(DEFAULTS)); }
+      renderAll();
+      toast('content.json çekilemedi — yerel kopya yüklendi.', 'warn');
+    });
+  }
+
+  // -- login --
+  function showApp(){ $('loginScreen').classList.add('hidden'); $('app').classList.remove('hidden'); }
+  function enterApp(){ localStorage.setItem(LS_LOGIN,'1'); showApp(); init(); }
+  if(localStorage.getItem(LS_LOGIN) === '1') showApp();
+  $('loginBtn').addEventListener('click', function(){
+    var entered = $('passInput').value;
+    if(!entered){ toast('Şifre gir.', 'err'); return; }
+    $('loginBtn').disabled = true;
+    fetch('/api/status', {cache:'no-store', headers:{'x-admin-token': entered}})
+      .then(function(r){ if(!r.ok) throw new Error('no-api'); return r.json(); })
+      .then(function(j){
+        $('loginBtn').disabled = false;
+        if(j && j.authorized){
+          pass = entered;
+          localStorage.setItem(LS_PASS, pass);
+          enterApp();
+        } else {
+          toast('Sunucu şifresi hatalı!', 'err');
+        }
+      })
+      .catch(function(){
+        $('loginBtn').disabled = false;
+        if(entered === pass) enterApp();
+        else toast('Şifre hatalı!', 'err');
+      });
+  });
+  $('passInput').addEventListener('keydown', function(e){ if(e.key==='Enter') $('loginBtn').click(); });
+  $('logoutBtn').addEventListener('click', function(){
+    localStorage.removeItem(LS_LOGIN);
+    clearTimeout(autoPublishTimer);
+    $('app').classList.add('hidden');
+    $('loginScreen').classList.remove('hidden');
+    $('passInput').value = '';
+  });
+
+  // -- tabs --
+  document.querySelectorAll('#tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var tab = btn.getAttribute('data-tab');
+      document.querySelectorAll('section.pane').forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-pane')===tab); });
+      if(tab === 'basvurular') renderBasvurular();
+      if(tab === 'yardim') refreshStatus();
+    });
+  });
+
+  // -- global input binding --
+  document.addEventListener('input', function(e){
+    var bind = e.target.getAttribute('data-bind');
+    if(!bind) return;
+    setPath(bind, e.target.value);
+    persist();
+  });
+
+  // -- add buttons --
+  function addItem(path, template){
+    var arr = getPath(path) || [];
+    arr.push(JSON.parse(JSON.stringify(template)));
+    commit();
+  }
+  $('galleryAdd').addEventListener('click', function(){ addItem('gallery', {image:'',title:'',meta:'',category:'',size:''}); toast('Galeriye boş görsel eklendi — bilgileri doldur.'); });
+  $('igAdd').addEventListener('click', function(){ addItem('igfeed', {link:'',image:'',likes:'',comments:''}); toast('Kare eklendi — Instagram paylaşım linkini yapıştır.'); });
+  $('blogAdd').addEventListener('click', function(){ addItem('blog', {image:'',tag:'',date:'',title:'',excerpt:'',link:'#'}); });
+  $('islerimizAdd').addEventListener('click', function(){ addItem('islerimiz', {image:'',title:'',link:'',subs:[]}); });
+  $('teamAdd').addEventListener('click', function(){ addItem('team', {image:'',name:'',rank:'Üye',group:'Design&IT',role:'',instagram:''}); });
+  $('testiAdd').addEventListener('click', function(){ addItem('testimonials', {quote:'',title:''}); });
+  $('partnerAdd').addEventListener('click', function(){ addItem('partners', {name:''}); });
+  $('statAdd').addEventListener('click', function(){ addItem('config.stats', {value:'',label:''}); });
+
+  // -- save --
+  function save(){
+    persist();
+    var json = JSON.stringify(data, null, 2);
+    var blob = new Blob([json], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'content.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    toast('content.json indirildi → repo klasörüne koy ve git push.');
+  }
+  $('saveBtn').addEventListener('click', save);
+
+  // -- canlı yayınla: content.json kaydet + oto git push --
+  function setPushButtonsDisabled(disabled){
+    ['pushBtn','pushBtn2','gitPushQuickBtn','gitPushOnlyBtn'].forEach(function(id){
+      if($(id)) $(id).disabled = disabled;
+    });
+  }
+
+  function pushLive(opts){
+    if(isPublishing) return;
+    opts = opts || {};
+    normalizeBlockedDates();
+    persist({dirty: true});
+    isPublishing = true;
+    setPushButtonsDisabled(true);
+    var commitMsg = ($('commitMsgInput') ? $('commitMsgInput').value.trim() : '');
+    toast(autoPush ? '🚀 Kaydediliyor ve Git push yapılıyor…' : '💾 Sunucuya kaydediliyor…');
+    if($('lastPushHint')) $('lastPushHint').textContent = 'Gönderiliyor…';
+
+    var payload = {
+      content: data,
+      autoPush: autoPush,
+      message: commitMsg || undefined,
+      name: (data.config && data.config.instagram) ? ('ADES Panel @'+data.config.instagram) : 'ADES Panel'
+    };
+    fetch('/api/content', {
+      method:'POST',
+      headers: authHeaders({'Content-Type':'application/json'}),
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      return r.json().catch(function(){ return {ok:false, error:'Sunucu yanıtı okunamadı'}; });
+    }).then(function(j){
+      isPublishing = false;
+      setPushButtonsDisabled(false);
+      if(j && j.git) renderGitInfo({ ok:true, mode:serverMode, authorized:true, git:j.git });
+      if(j && j.ok){
+        clearDirty();
+        if($('commitMsgInput')) $('commitMsgInput').value = '';
+        var nowStr = new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+        if(j.pushed){
+          var sha = j.commit ? (' (' + j.commit + ')') : '';
+          toast('✅ Kaydedildi ve push edildi' + sha + '!');
+          if($('lastPushHint')) $('lastPushHint').textContent = 'Son push: ' + nowStr + sha;
+        } else if(j.gitError){
+          toast('⚠️ Diske kaydedildi, git push yapılamadı: ' + j.gitError, 'warn');
+          if($('lastPushHint')) $('lastPushHint').textContent = 'Kaydedildi · Push hatası (' + nowStr + ')';
+        } else {
+          toast('✅ ' + (j.message || 'Kaydedildi.'));
+          if($('lastPushHint')) $('lastPushHint').textContent = 'Kaydedildi: ' + nowStr;
+        }
+      } else {
+        toast('Hata: ' + (j && j.error ? j.error : 'bilinmiyor'), 'err');
+        if($('lastPushHint')) $('lastPushHint').textContent = 'Yayın hatası';
+      }
+    }).catch(function(){
+      isPublishing = false;
+      setPushButtonsDisabled(false);
+      toast('Sunucu bağlantısı yok — content.json indirildi.', 'warn');
+      if($('lastPushHint')) $('lastPushHint').textContent = 'Bağlantı yok';
+      save();
+    });
+  }
+
+  function runManualGitPush(){
+    if(isPublishing) return;
+    isPublishing = true;
+    setPushButtonsDisabled(true);
+    toast('⬆ Git push çalıştırılıyor…');
+    var commitMsg = ($('commitMsgInput') ? $('commitMsgInput').value.trim() : '');
+    fetch('/api/git-push', {
+      method:'POST',
+      headers: authHeaders({'Content-Type':'application/json'}),
+      body: JSON.stringify({ message: commitMsg || undefined })
+    }).then(function(r){
+      return r.json().catch(function(){ return {ok:false, error:'Sunucu yanıtı okunamadı'}; });
+    }).then(function(j){
+      isPublishing = false;
+      setPushButtonsDisabled(false);
+      if(j && j.git) renderGitInfo({ ok:true, mode:serverMode, authorized:true, git:j.git });
+      if(j && j.ok){
+        if($('commitMsgInput')) $('commitMsgInput').value = '';
+        toast('✅ ' + (j.message || 'Git push tamamlandı!'));
+        if($('lastPushHint')) $('lastPushHint').textContent = 'Son push: ' + new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+      } else {
+        toast('Git push hatası: ' + ((j && j.error) || 'bilinmiyor'), 'err');
+      }
+    }).catch(function(){
+      isPublishing = false;
+      setPushButtonsDisabled(false);
+      toast('Git push uç noktasına ulaşılamadı.', 'err');
+    });
+  }
+
+  $('pushBtn').addEventListener('click', function(){ pushLive(); });
+  $('pushBtn2').addEventListener('click', function(){ pushLive(); });
+  if($('gitPushQuickBtn')) $('gitPushQuickBtn').addEventListener('click', runManualGitPush);
+  if($('gitPushOnlyBtn')) $('gitPushOnlyBtn').addEventListener('click', runManualGitPush);
+  if($('gitRefreshBtn')) $('gitRefreshBtn').addEventListener('click', function(){ refreshStatus(); toast('Durum yenilendi.'); });
+  if($('refreshAppsBtn')) $('refreshAppsBtn').addEventListener('click', renderBasvurular);
+
+  function setAutoPush(val){
+    autoPush = !!val;
+    localStorage.setItem(LS_AUTO_PUSH, autoPush ? '1' : '0');
+    syncPushToggles();
+    toast(autoPush ? 'Oto git push açıldı.' : 'Oto git push kapatıldı.');
+  }
+  if($('autoPushToggle')) $('autoPushToggle').addEventListener('change', function(){ setAutoPush(this.checked); });
+  if($('autoPushToggle2')) $('autoPushToggle2').addEventListener('change', function(){ setAutoPush(this.checked); });
+  if($('autoPublishToggle')) $('autoPublishToggle').addEventListener('change', function(){
+    autoPublish = !!this.checked;
+    localStorage.setItem(LS_AUTO_PUBLISH, autoPublish ? '1' : '0');
+    toast(autoPublish ? 'Düzenlemeden 5 sn sonra otomatik push aktif.' : 'Otomatik push kapatıldı.');
+    if(!autoPublish) clearTimeout(autoPublishTimer);
+  });
+
+  // -- load json manually --
+  $('loadJsonBtn').addEventListener('click', function(){ $('jsonLoadInput').click(); });
+  $('jsonLoadInput').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try{
+        data = mergeDeep(JSON.parse(JSON.stringify(DEFAULTS)), JSON.parse(rd.result));
+        persist();
+        renderAll();
+        toast('content.json yüklendi! Yayınlamak için Canlı Yayınla\'ya bas.');
+      }catch(e){ toast('Dosya geçersiz JSON!', 'err'); }
+    };
+    rd.readAsText(f);
+    this.value = '';
+  });
+
+  // -- reset / discard draft --
+  function discardDraft(){
+    clearDirty();
+    init();
+    toast('Canlı content.json yeniden yüklendi.');
+  }
+  $('reloadBtn').addEventListener('click', function(){
+    if(!confirm('Kaydedilmemiş yerel taslak silinip canlı content.json yüklenecek. Emin misin?')) return;
+    discardDraft();
+  });
+  if($('discardDraftBtn')) $('discardDraftBtn').addEventListener('click', discardDraft);
+
+  // -- change password --
+  $('setPassBtn').addEventListener('click', function(){
+    var np = $('newPass').value.trim();
+    if(np.length < 4){ toast('Şifre en az 4 karakter olmalı', 'err'); return; }
+    pass = np;
+    localStorage.setItem(LS_PASS, np);
+    $('newPass').value = '';
+    refreshStatus();
+    toast('Oturum şifresi güncellendi.');
+  });
+
+  if(localStorage.getItem(LS_LOGIN) === '1') init();
+})();
+</script>
+</body>
+</html>

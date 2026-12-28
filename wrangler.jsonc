@@ -1,0 +1,25 @@
+{
+  "name": "adeswebsite",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/content.json"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "CONTENT",
+      "id": "880e74204c9d40989ee8d34117735244"
+    },
+    {
+      "binding": "APPLICATIONS_KV",
+      "id": "f4a79892a5c24f8f87e366046ed5771b"
+    }
+  ],
+  "vars": {
+    "GITHUB_REPO": "Excies/adesweb2",
+    "GITHUB_BRANCH": "main",
+    "GITHUB_CONTENT_PATH": "public/content.json"
+  }
+}
